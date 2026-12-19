@@ -10,7 +10,7 @@ export const site = {
   name: 'MOTIVE',
   tagline: 'Цифровое продвижение и автоматизация для автосервисов',
   /** Адрес опубликованного сайта (для SEO, sitemap и превью ссылок). Без слэша в конце. */
-  url: 'https://lov3miles.github.io/motive',
+  url: 'https://motivedigital.ru',
   year: 2026,
 
   seo: {

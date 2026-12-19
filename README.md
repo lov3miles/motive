@@ -49,4 +49,4 @@ npm run build      # сборка в dist/
 ## Деплой
 
 GitHub Pages: `.github/workflows/pages.yml` собирает и выкладывает при пуше в `main`.
-Один раз в репозитории: Settings → Pages → Source: **GitHub Actions**. Адрес: `https://lov3miles.github.io/motive/`.
+Один раз в репозитории: Settings → Pages → Source: **GitHub Actions**. Адрес: `https://motivedigital.ru/` (свой домен задан в Settings → Pages → Custom domain; старый `lov3miles.github.io/motive/` перенаправляет туда).
