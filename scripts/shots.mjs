@@ -1,4 +1,4 @@
-// Снимает экраны наших работ с живых сайтов и сохраняет в public/shots (AVIF + WebP).
+// Снимает ленты наших работ с живых сайтов и сохраняет в public/shots (AVIF + WebP, полная и половинная ширина).
 // Запуск: npm run shots   (нужен установленный Google Chrome)
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
@@ -9,16 +9,6 @@ const OUT = new URL('../public/shots/', import.meta.url).pathname;
 
 /** key: имя файла; url; anchor: id секции или 'top'; device: desktop | mobile */
 const jobs = [
-  { key: 'formbrix-hero', url: 'https://formbrix.ru/', anchor: 'top', device: 'desktop' },
-  { key: 'formbrix-car', url: 'https://formbrix.ru/', anchor: 'car', device: 'desktop' },
-  { key: 'formbrix-booking', url: 'https://formbrix.ru/', anchor: 'booking', device: 'desktop' },
-  { key: 'formbrix-m-hero', url: 'https://formbrix.ru/', anchor: 'top', device: 'mobile' },
-  { key: 'formbrix-m-booking', url: 'https://formbrix.ru/', anchor: 'booking', device: 'mobile' },
-  { key: 'paint-hero', url: 'https://lov3miles.github.io/paintshop/', anchor: 'top', device: 'desktop' },
-  { key: 'paint-studio', url: 'https://lov3miles.github.io/paintshop/', anchor: 'studio', device: 'desktop' },
-  { key: 'paint-booking', url: 'https://lov3miles.github.io/paintshop/', anchor: 'booking', device: 'desktop' },
-  { key: 'paint-m-hero', url: 'https://lov3miles.github.io/paintshop/', anchor: 'top', device: 'mobile' },
-  { key: 'paint-m-studio', url: 'https://lov3miles.github.io/paintshop/', anchor: 'studio', device: 'mobile' },
   // Длинные ленты для «живой» прокрутки внутри рамок: screens — сколько экранов сверху
   { key: 'formbrix-long', url: 'https://formbrix.ru/', anchor: 'top', device: 'desktop', screens: 4 },
   { key: 'paint-long', url: 'https://lov3miles.github.io/paintshop/', anchor: 'top', device: 'desktop', screens: 4 },
@@ -65,9 +55,15 @@ try {
     }
     const w = job.screens ? (mobile ? 600 : 1200) : mobile ? 780 : 1600;
     const img = sharp(png).resize({ width: w });
-    await img.clone().avif({ quality: 58 }).toFile(`${OUT}${job.key}.avif`);
-    await img.clone().webp({ quality: 80 }).toFile(`${OUT}${job.key}.webp`);
-    await img.clone().jpeg({ quality: 70 }).toFile(`${OUT}${job.key}.jpg`);
+    {
+      await img.clone().avif({ quality: 58 }).toFile(`${OUT}${job.key}.avif`);
+      await img.clone().webp({ quality: 80 }).toFile(`${OUT}${job.key}.webp`);
+      await img.clone().jpeg({ quality: 70 }).toFile(`${OUT}${job.key}.jpg`);
+      // половинная копия для маленьких экранов
+      const sm = sharp(png).resize({ width: w / 2 });
+      await sm.clone().avif({ quality: 58 }).toFile(`${OUT}${job.key}-sm.avif`);
+      await sm.clone().webp({ quality: 80 }).toFile(`${OUT}${job.key}-sm.webp`);
+    }
     console.log('ok', job.key);
     await ctx.close();
   }

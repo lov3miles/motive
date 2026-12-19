@@ -2,7 +2,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
-import { site } from './brand/site.ts';
+import { contacts, site, team } from './brand/site.ts';
+import { plans } from './brand/offer.ts';
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -14,13 +15,36 @@ function seo(): Plugin {
     SITE_THEME: esc(site.seo.themeColor),
     SITE_URL: esc(site.url),
     SITE_NAME: esc(site.name),
+    SITE_OG_ALT: esc(`${site.name}: ${site.tagline}`),
     SITE_JSONLD: JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Organization',
+      '@type': 'ProfessionalService',
       name: site.name,
       url: `${site.url}/`,
+      logo: `${site.url}/favicon.svg`,
+      image: `${site.url}/og.jpg`,
       description: site.seo.description,
+      areaServed: { '@type': 'Country', name: 'Россия' },
+      email: contacts.email || undefined,
+      sameAs: [`https://t.me/${contacts.telegram}`],
+      makesOffer: plans.map((p) => ({
+        '@type': 'Offer',
+        name: `Тариф «${p.name}»`,
+        description: p.for,
+        priceSpecification: { '@type': 'PriceSpecification', minPrice: p.price, priceCurrency: 'RUB' },
+      })),
     }).replace(/</g, '\\u003c'),
+    // То же содержание обычным HTML — для поисковиков и браузеров без JavaScript
+    SITE_NOSCRIPT: [
+      `<h1>${esc(site.tagline)}</h1>`,
+      `<p>${esc(site.seo.description)}</p>`,
+      '<h2>Тарифы</h2><ul>',
+      ...plans.map((p) => `<li><b>${esc(p.name)}</b>, от ${p.price.toLocaleString('ru-RU')} ₽: ${esc(p.for)}</li>`),
+      '</ul><h2>Связаться</h2><ul>',
+      ...team.map((t) => `<li>${esc(t.name)}: <a href="https://t.me/${t.telegram}">@${t.telegram}</a></li>`),
+      contacts.email ? `<li><a href="mailto:${contacts.email}">${contacts.email}</a></li>` : '',
+      '</ul>',
+    ].join(''),
   };
   return {
     name: 'site-seo',
@@ -40,7 +64,7 @@ function seo(): Plugin {
   };
 }
 
-/** Предзагрузка кириллицы Manrope — заголовок первого экрана не «прыгает» */
+/** Предзагрузка Inter Tight (латиница, кириллица, ₽) — заголовок и цены первого экрана не «прыгают» */
 function preloadFonts(): Plugin {
   return {
     name: 'preload-fonts',
@@ -49,7 +73,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html;
         const tags = Object.keys(ctx.bundle)
-          .filter((f) => /inter-tight-(cyrillic|latin)-wght-normal.*\.woff2$/.test(f))
+          .filter((f) => /inter-tight-(cyrillic|latin|ruble)-wght-normal.*\.woff2$/.test(f))
           .map((f) => ({
             tag: 'link',
             attrs: { rel: 'preload', href: `./${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },

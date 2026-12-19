@@ -23,13 +23,15 @@ function Fit({ w, h, children, className = '' }: { w: number; h: number; childre
 }
 
 /** Длинный скрин нашего сайта, медленно прокручивающийся внутри экрана. Играет, только пока виден. */
-export function Feed({ name, alt, shift = '-72%', time = '26s', eager = false, delay = '0s' }: { name: string; alt: string; shift?: string; time?: string; eager?: boolean; delay?: string }) {
+export function Feed({ name, alt, shift = '-72%', time = '26s', eager = false, delay = '0s', width, sizes }: { name: string; alt: string; shift?: string; time?: string; eager?: boolean; delay?: string; width: number; sizes: string }) {
+  // Две ширины: телефон с маленькой рамкой берёт половинную картинку
+  const set = (ext: string) => `${asset(`shots/${name}-sm.${ext}`)} ${width / 2}w, ${asset(`shots/${name}.${ext}`)} ${width}w`;
   const [ref, on] = useOnScreen<HTMLDivElement>();
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden bg-[#111]" data-play={on || undefined}>
       <picture>
-        <source type="image/avif" srcSet={asset(`shots/${name}.avif`)} />
-        <source type="image/webp" srcSet={asset(`shots/${name}.webp`)} />
+        <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
+        <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
         <img
           src={asset(`shots/${name}.jpg`)}
           alt={alt}

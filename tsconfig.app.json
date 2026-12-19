@@ -22,7 +22,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
 
-    /* Конфиг бренда — общий для сайта и сервера */
+    /* Конфиг бренда: названия, контакты, тарифы, работы */
     "paths": { "@brand/*": ["./brand/*"] }
   },
   "include": ["src", "brand"]

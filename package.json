@@ -13,7 +13,6 @@
   "dependencies": {
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "devices.css": "^0.2.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

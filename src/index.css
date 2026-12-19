@@ -3,11 +3,13 @@
 
 /* MOTIVE — чёрно-белая типографика, один акцент: оранжевый сигнал */
 @theme {
-  --color-bg: #f4f4f2;
+  --color-bg: #f7f7f5;
   --color-paper: #ffffff;
   --color-ink: #0a0a0a;
   --color-ink-2: #2b2b2a;
-  --color-muted: #6b6b68;
+  --color-muted: #66665f;
+  /* Серая вторая строка заголовков: 3.4:1 на фоне — норма для крупного текста */
+  --color-ink-3: #85857f;
   --color-line: rgb(10 10 10 / 0.12);
   --color-line-strong: rgb(10 10 10 / 0.22);
   --color-accent: #ff5a1f;
@@ -60,9 +62,11 @@ strong, b { font-weight: 650; }
 ::selection { background: var(--color-accent); color: #fff; }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
+[data-theme='dark'] :focus-visible { outline-color: var(--color-accent); }
+@media (max-width: 639px) { html { scroll-padding-bottom: 88px; } }
 
 @layer components {
   .wrap {
@@ -82,14 +86,16 @@ strong, b { font-weight: 650; }
    * при более плотном наборе они врезаются в следующую строку.
    */
   .t-hero, .t-h2, .t-h3 {
-    font-weight: 760;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.042em;
     line-height: 0.98;
   }
   .t-hero, .t-h2, .t-h3 { overflow-wrap: normal; hyphens: none; }
-  .t-hero { font-weight: 780; line-height: 1.02; }
-  .t-h2 { font-size: clamp(38px, 6vw, 108px); text-wrap: balance; }
+  .t-hero { font-weight: 820; line-height: 1.02; }
+  .t-h2 { font-size: clamp(40px, 6.4vw, 116px); text-wrap: balance; }
+  .t-h2 .dim, .t-hero .dim { color: var(--color-ink-3); }
+  [data-theme='dark'] .t-h2 .dim { color: rgb(255 255 255 / 0.5); }
   .t-h3 { font-size: clamp(36px, 4.4vw, 76px); text-wrap: balance; }
   .t-stat {
     font-weight: 760;
@@ -192,32 +198,8 @@ strong, b { font-weight: 650; }
     transition: background-color 0.3s, border-color 0.3s;
   }
 
-  .field-label {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-  .field {
-    width: 100%;
-    min-height: 50px;
-    padding: 8px 0;
-    border: 0;
-    border-bottom: 1px solid var(--color-line-strong);
-    background: transparent;
-    font: inherit;
-    font-size: 19px;
-    color: var(--color-ink);
-    border-radius: 0;
-    transition: border-color 0.25s;
-  }
-  .field::placeholder { color: #a5a5a0; }
-  .field:hover { border-color: rgb(10 10 10 / 0.45); }
-  .field:focus { outline: none; border-color: var(--color-ink); }
-  .field[aria-invalid='true'] { border-color: #d92d20; }
   .field-error { margin-top: 6px; font-size: 14px; color: #c4320a; font-weight: 550; }
+  [data-theme='dark'] .field-error { color: #ff8a5c; }
 
   .seg {
     display: inline-flex;
@@ -258,16 +240,21 @@ strong, b { font-weight: 650; }
   }
 }
 
-/* Поля на тёмном фоне */
-.on-dark .field { color: #fff; border-color: rgb(255 255 255 / 0.25); }
-.on-dark .field::placeholder { color: rgb(255 255 255 / 0.35); }
-.on-dark .field:hover { border-color: rgb(255 255 255 / 0.5); }
-.on-dark .field:focus { border-color: #fff; }
-.on-dark .field-label { color: rgb(255 255 255 / 0.55); }
-.on-dark .field-error { color: #ff8a5c; }
-.on-dark .field[aria-invalid='true'] { border-color: #ff8a5c; }
-
 .wheel-svg { width: 100%; height: 100%; display: block; }
+/* Слои колеса лежат друг на друге; вращающиеся — на своём слое видеокарты */
+.wheel-layer { position: absolute; inset: 0; }
+.wheel [data-spin] { will-change: transform; transform-origin: 50% 50%; }
 /* Диск светлый, но непрозрачный: след выходит из-под шины, а не просвечивает сквозь неё */
 .wheel-ghost { filter: contrast(0.22) brightness(1.72); }
 @media (max-width: 767px) { .wheel-ghost { filter: contrast(0.2) brightness(1.75); } }
+
+/*
+ * Полосы скорости — мотив из референса: линии утолщаются к тёмному блоку.
+ * Натягиваются слева направо, когда попадают в кадр.
+ */
+.stripes { display: grid; gap: clamp(5px, 0.7vw, 10px); }
+.stripes > i {
+  display: block;
+  background: var(--color-ink);
+  transform-origin: left center;
+}

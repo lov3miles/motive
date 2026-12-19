@@ -1,7 +1,7 @@
 import { services } from '@brand/offer';
 import { Kicker, Lines } from './ui/Lines';
 import { ArrowRight } from './ui/Icons';
-import { emit, goTo } from '../lib/bus';
+import { emit, goToLead } from '../lib/bus';
 import { typo } from '../lib/typo';
 
 /** Три строки-услуги. При наведении строка заливается чёрным снизу вверх, клик ведёт в заявку с выбранной услугой. */
@@ -13,7 +13,7 @@ export function Services() {
           <div className="col-span-12">
             <Kicker n="02">Что делаем</Kicker>
             <h2 id="services-title" className="t-h2 mt-6">
-              <Lines lines={['Сайт, запись', <span className="text-ink/35">и&nbsp;заявки в&nbsp;Telegram</span>]} inView />
+              <Lines lines={['Сайт, запись', <span className="dim">и&nbsp;заявки в&nbsp;Telegram</span>]} inView />
             </h2>
           </div>
         </div>
@@ -24,8 +24,8 @@ export function Services() {
               <button
                 type="button"
                 onClick={() => {
-                  emit('lead:interest', s.interest);
-                  goTo('contact');
+                  emit('lead:interest', { interest: s.interest, label: s.title.toLowerCase() });
+                  goToLead();
                 }}
                 className="group relative grid w-full grid-cols-12 items-center gap-x-[var(--gutter)] gap-y-3 overflow-hidden py-7 text-left md:py-9"
               >

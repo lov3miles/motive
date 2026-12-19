@@ -4,7 +4,8 @@ import { Lines } from './ui/Lines';
 import { BtnLink } from './ui/Btn';
 import { Wheel } from './hero/Wheel';
 import { HeroFx } from './hero/HeroFx';
-import { typo } from '../lib/typo';
+import { rub, typo } from '../lib/typo';
+import { minPrice } from '@brand/offer';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -12,7 +13,7 @@ const Dot = () => <span className="ml-[0.06em] inline-block h-[0.16em] w-[0.16em
 
 const facts = [
   { v: '7\u00a0дней', k: 'до запуска' },
-  { v: 'от\u00a019\u00a0999\u00a0₽', k: 'за сайт' },
+  { v: `от\u00a0${rub(minPrice)}`, k: 'за сайт' },
   { v: 'На\u00a0нас', k: 'хостинг и поддержка' },
 ];
 

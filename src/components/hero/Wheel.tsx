@@ -2,7 +2,7 @@
  * Фоновый колёсный диск первого экрана. Чистый SVG, только серые тона:
  * шина с протектором и надписями-рисками, обод с полкой, 5 пар Y-спиц с фасками,
  * перфорированный тормозной диск с проточками, суппорт, ступица с гайками.
- * Группы с data-spin (шина, тормоз, спицы) вращает HeroFx: медленно сами по себе и быстрее при прокрутке.
+ * Слои с data-spin (протектор с диском, спицы) вращает HeroFx: медленно сами по себе и быстрее при прокрутке.
  * Суппорт и блик стоят на месте.
  */
 
@@ -94,7 +94,7 @@ const caliper = (() => {
 
 export function Wheel({ className = '' }: { className?: string }) {
   return (
-    <div className={`wheel ${className}`} aria-hidden="true">
+    <div className={`wheel relative ${className}`} aria-hidden="true">
       <svg viewBox="-510 -510 1020 1020" className="wheel-svg">
         <defs>
           <radialGradient id="w-tire" r="0.5">
@@ -146,24 +146,25 @@ export function Wheel({ className = '' }: { className?: string }) {
           </clipPath>
         </defs>
 
-        {/* Шина */}
+        {/* Неподвижная основа: шина, кольца, обод (симметричны, вращать незачем) */}
         <circle r="500" fill="url(#w-tire)" />
-        <g data-spin>
-          <g fill="#262626">{treadBlocks.map((d, i) => <path key={i} d={d} />)}</g>
-          <g stroke="#555" strokeWidth="2.2" strokeLinecap="round">{sideTicks.map((d, i) => <path key={i} d={d} />)}</g>
-        </g>
         <circle r="440" fill="none" stroke="#2c2c2c" strokeWidth="3" />
         <circle r="372" fill="none" stroke="#2f2f2f" strokeWidth="10" />
-
-        {/* Обод: полка и бочка */}
         <circle r="358" fill="url(#w-lip)" />
         <circle r="344" fill="#3c3c3b" />
         <circle r="338" fill="url(#w-barrel)" />
         <circle r="330" fill="none" stroke="#111" strokeOpacity="0.5" strokeWidth="16" />
+      </svg>
 
-        <g clipPath="url(#w-rim-clip)">
-          {/* Тормозной диск */}
-          <g data-spin>
+      {/*
+        Вращающиеся части — отдельные слои. HeroFx крутит их CSS-трансформом:
+        браузер поворачивает готовую картинку на видеокарте и не перерисовывает SVG каждый кадр.
+      */}
+      <div data-spin className="wheel-layer">
+        <svg viewBox="-510 -510 1020 1020" className="wheel-svg">
+          <g fill="#262626">{treadBlocks.map((d, i) => <path key={i} d={d} />)}</g>
+          <g stroke="#555" strokeWidth="2.2" strokeLinecap="round">{sideTicks.map((d, i) => <path key={i} d={d} />)}</g>
+          <g clipPath="url(#w-rim-clip)">
             <circle r="266" fill="#444443" />
             <g stroke="#2e2e2d" strokeWidth="2">{vanes.map((d, i) => <path key={i} d={d} />)}</g>
             <circle r="256" fill="url(#w-disc)" />
@@ -173,14 +174,21 @@ export function Wheel({ className = '' }: { className?: string }) {
             <circle r="150" fill="#4e4e4d" />
             <circle r="150" fill="none" stroke="#3a3a39" strokeWidth="3" />
           </g>
+        </svg>
+      </div>
 
-          {/* Суппорт стоит на месте */}
+      {/* Суппорт стоит на месте, между диском и спицами */}
+      <svg viewBox="-510 -510 1020 1020" className="wheel-svg wheel-layer">
+        <g clipPath="url(#w-rim-clip)">
           <path d={caliper} fill="url(#w-caliper)" />
           <path d={caliper} fill="none" stroke="#3e3e3d" strokeWidth="3" />
           <path d={`M${p(262, deg(-52))} A262,262 0 0 1 ${p(262, deg(-32))}`} fill="none" stroke="#b5b5b3" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+        </g>
+      </svg>
 
-          {/* Спицы и ступица */}
-          <g data-spin>
+      <div data-spin className="wheel-layer">
+        <svg viewBox="-510 -510 1020 1020" className="wheel-svg">
+          <g clipPath="url(#w-rim-clip)">
             {spokes.map((s, i) => (
               <g key={i}>
                 <path d={s.body} fill="url(#w-spoke)" />
@@ -204,10 +212,12 @@ export function Wheel({ className = '' }: { className?: string }) {
             {/* вентиль */}
             <rect x="-5" y="-352" width="10" height="22" rx="4" fill="#3a3a39" transform="rotate(18)" />
           </g>
-        </g>
+        </svg>
+      </div>
 
+      {/* Блик от света сверху слева — не вращается */}
+      <svg viewBox="-510 -510 1020 1020" className="wheel-svg wheel-layer">
         <circle r="337" fill="none" stroke="#9a9a98" strokeWidth="2" opacity="0.6" />
-        {/* Блик от света сверху слева — не вращается */}
         <circle r="358" fill="url(#w-sheen)" />
         <circle r="500" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="2" />
       </svg>

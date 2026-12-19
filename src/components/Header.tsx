@@ -42,11 +42,20 @@ export function Header() {
   useEffect(() => {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
+    // Всё под меню недоступно с клавиатуры, пока оно открыто
+    const behind = [...document.querySelectorAll<HTMLElement>('main, #contact, [data-mobilebar]')];
+    behind.forEach((el) => el.setAttribute('inert', ''));
     const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    // Меню только для узких экранов: при повороте или растягивании окна закрываем его
+    const mq = matchMedia('(min-width: 768px)');
+    const wide = () => mq.matches && setOpen(false);
     window.addEventListener('keydown', k);
+    mq.addEventListener('change', wide);
     return () => {
       document.documentElement.style.overflow = '';
+      behind.forEach((el) => el.removeAttribute('inert'));
       window.removeEventListener('keydown', k);
+      mq.removeEventListener('change', wide);
     };
   }, [open]);
 
@@ -56,7 +65,7 @@ export function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bg} ${ink}`}>
       <div className="wrap grid h-[var(--header-h)] grid-cols-12 items-center gap-x-[var(--gutter)]">
-        <a href="#top" className="col-span-6 text-[26px] leading-none md:col-span-4" aria-label="MOTIVE — наверх" onClick={() => setOpen(false)}>
+        <a href="#top" className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4" aria-label="MOTIVE — наверх" onClick={() => setOpen(false)}>
           <Logo />
         </a>
 
@@ -118,7 +127,7 @@ export function Header() {
                 </m.a>
               ))}
             </nav>
-            <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener" className="btn btn-accent mt-auto w-full">
+            <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn-accent mt-auto w-full">
               Написать в Telegram
             </a>
           </m.div>

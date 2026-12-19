@@ -25,7 +25,10 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
   // Блокируем прокрутку страницы, Esc закрывает, фокус остаётся внутри окна
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('root');
     document.documentElement.style.overflow = 'hidden';
+    // Страница под окном недоступна с клавиатуры, в том числе когда фокус выходит из iframe
+    root?.setAttribute('inert', '');
     closeBtn.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -46,6 +49,7 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
     return () => {
       window.removeEventListener('keydown', key);
       document.documentElement.style.overflow = '';
+      root?.removeAttribute('inert');
       prev?.focus();
     };
   }, [onClose]);
@@ -104,12 +108,12 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
             {note && <div className="hidden truncate text-[13px] text-muted md:block">{note}</div>}
           </div>
           <div className="seg" role="group" aria-label="Вид">
-            <button type="button" aria-pressed={mode === 'desktop'} onClick={() => setMode('desktop')} className="inline-flex items-center gap-2">
+            <button type="button" aria-pressed={mode === 'desktop'} onClick={() => { if (mode !== 'desktop') { setLoaded(false); setMode('desktop'); } }} className="inline-flex items-center gap-2">
               <Monitor className="ico !h-4 !w-4" />
               <span className="hidden sm:inline">Компьютер</span>
               <span className="sr-only sm:hidden">Компьютер</span>
             </button>
-            <button type="button" aria-pressed={mode === 'mobile'} onClick={() => setMode('mobile')} className="inline-flex items-center gap-2">
+            <button type="button" aria-pressed={mode === 'mobile'} onClick={() => { if (mode !== 'mobile') { setLoaded(false); setMode('mobile'); } }} className="inline-flex items-center gap-2">
               <Smartphone className="ico !h-4 !w-4" />
               <span className="hidden sm:inline">Телефон</span>
               <span className="sr-only sm:hidden">Телефон</span>
@@ -127,7 +131,7 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
 
         <div ref={stage} className="relative flex-1 overflow-hidden bg-[#e7e7e4]">
           {!loaded && (
-            <div className="absolute inset-0 grid place-items-center text-[14px] font-[600] text-muted">
+            <div role="status" className="absolute inset-0 grid place-items-center text-[14px] font-[600] text-ink-2">
               <span className="flex items-center gap-2.5">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink/20 border-t-ink" aria-hidden="true" />
                 Загружаем сайт…

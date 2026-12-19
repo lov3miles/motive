@@ -57,3 +57,6 @@ export const plans = [
   },
 ] as const satisfies readonly { interest: Interest; [k: string]: unknown }[];
 
+
+/** Самая низкая цена — её показывают первый экран, SEO и картинка-превью */
+export const minPrice = Math.min(...plans.map((p) => p.price));

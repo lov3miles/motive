@@ -4,7 +4,8 @@ import { Marquee } from './components/Marquee';
 import { Works } from './components/Works';
 import { Services } from './components/Services';
 import { Pricing } from './components/Pricing';
-import { Contact } from './components/Contact';
+import { Contact, Footer } from './components/Contact';
+import { Stripes } from './components/ui/Stripes';
 import { MobileBar } from './components/MobileBar';
 
 export default function App() {
@@ -16,12 +17,15 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <Stripes className="pb-[clamp(5px,0.7vw,10px)]" />
         <Marquee />
         <Works />
         <Services />
         <Pricing />
+        <Stripes className="pb-[clamp(5px,0.7vw,10px)]" />
+        <Contact />
       </main>
-      <Contact />
+      <Footer />
       <MobileBar />
     </>
   );

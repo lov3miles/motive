@@ -31,10 +31,6 @@ photos-src/
 .claude/
 .taste-skill/
 
-# Сервер
-server/node_modules/
-server/.dev.vars
-server/.wrangler/
-
 # Черновики проверок
 rendered.html
+design-reference.png

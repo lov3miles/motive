@@ -19,11 +19,16 @@
     <meta property="og:image" content="%SITE_URL%/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="%SITE_OG_ALT%" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="%SITE_TITLE%" />
+    <meta name="twitter:description" content="%SITE_DESCRIPTION%" />
+    <meta name="twitter:image" content="%SITE_URL%/og.jpg" />
     <script type="application/ld+json">%SITE_JSONLD%</script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>%SITE_NOSCRIPT%</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

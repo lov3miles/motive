@@ -17,15 +17,15 @@ function Inner({ children, icon }: { children: string; icon?: Common['icon'] }) 
 
 export function BtnLink({ href, external, ...p }: Common & { href: string; external?: boolean }) {
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
+    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
       <Inner icon={p.icon}>{p.children}</Inner>
     </a>
   );
 }
 
-export function Btn({ onClick, type = 'button', disabled, ...p }: Common & { onClick?: () => void; type?: 'button' | 'submit'; disabled?: boolean }) {
+export function Btn({ onClick, type = 'button', disabled, haspopup, ...p }: Common & { onClick?: () => void; type?: 'button' | 'submit'; disabled?: boolean; haspopup?: boolean }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
+    <button type={type} onClick={onClick} disabled={disabled} aria-haspopup={haspopup ? 'dialog' : undefined} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
       <Inner icon={p.icon}>{p.children}</Inner>
     </button>
   );

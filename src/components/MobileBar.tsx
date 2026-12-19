@@ -27,13 +27,14 @@ export function MobileBar() {
     <AnimatePresence>
       {show && (
         <m.div
+          data-mobilebar
           className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:hidden"
           initial={{ y: 90, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 90, opacity: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
-          <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener" className="btn btn-accent w-full shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)]">
+          <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn-accent w-full shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)]">
             <TelegramLogo />
             Написать в Telegram
           </a>

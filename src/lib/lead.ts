@@ -25,6 +25,7 @@ export async function sendLeadApi(l: Lead): Promise<boolean> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...l, source: 'motive-site' }),
+      signal: AbortSignal.timeout(10_000),
     });
     return r.ok;
   } catch {

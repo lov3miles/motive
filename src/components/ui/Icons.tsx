@@ -7,9 +7,6 @@ export const ArrowRight = ({ className = 'ico arrow' }: P) => (
 export const ArrowUpRight = ({ className = 'ico arrow-ne arrow' }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><path d="M7 17 17 7M8 7h9v9" /></svg>
 );
-export const Check = ({ className = 'ico' }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-);
 export const Close = ({ className = 'ico' }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>
 );
@@ -32,7 +29,4 @@ export const WhatsAppLogo = ({ className = 'ico' }: P) => (
     <circle cx="12" cy="12" r="12" fill="#25D366" />
     <path fill="#fff" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5c0-.1-.6-1.5-.8-2.1-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3 2.4.9 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3Z" />
   </svg>
-);
-export const MailIcon = ({ className = 'ico' }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
 );

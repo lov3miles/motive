@@ -1,4 +1,4 @@
-import { m, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { m, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 import { useRef } from 'react';
 
 const items = ['СТО', 'Кузовной ремонт', 'Покраска', 'Детейлинг', 'Шиномонтаж', 'Автоэлектрика', 'Автомойки'];
@@ -17,9 +17,11 @@ export function Marquee() {
   const factor = useTransform(vel, [0, 1000], [0, 4], { clamp: false });
   const x = useTransform(base, (v) => `${wrap(-50, 0, v)}%`);
   const dir = useRef(-1);
+  const box = useRef<HTMLDivElement>(null);
+  const visible = useInView(box);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     let move = dir.current * 1.6 * (delta / 1000);
     const f = factor.get();
     if (f < 0) dir.current = 1;
@@ -40,7 +42,8 @@ export function Marquee() {
   );
 
   return (
-    <div className="overflow-hidden border-y border-ink bg-ink py-4 text-white md:py-5" aria-label={`Работаем с: ${items.join(', ')}`}>
+    <div ref={box} data-theme="dark" className="overflow-hidden border-y border-ink bg-ink py-4 text-white md:py-5">
+      <p className="sr-only">Работаем с: {items.join(', ')}</p>
       <m.div className="marquee-track t-hero text-[clamp(28px,4vw,60px)] !leading-none" style={{ x }} aria-hidden="true">
         {row}
         {row}

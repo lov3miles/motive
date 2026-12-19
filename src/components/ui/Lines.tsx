@@ -9,20 +9,23 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  */
 export function Lines({ lines, delay = 0, stagger = 0.09, inView = false, lineClass = '' }: { lines: ReactNode[]; delay?: number; stagger?: number; inView?: boolean; lineClass?: string }) {
   const reduce = useReducedMotion();
+  // За появлением следим по маске (внешней строке): спрятанный под ней текст браузер считает невидимым
+  const trigger = inView ? { whileInView: 'show', viewport: { once: true, margin: '0px 0px -12% 0px' } } : { animate: 'show' };
   return (
     <>
-      {lines.map((l, i) => (
-        <span key={i} className={`block overflow-hidden pb-[0.14em] -mb-[0.14em] ${lineClass}`}>
-          <m.span
-            className="block"
-            initial={reduce ? false : { y: '108%' }}
-            {...(inView ? { whileInView: { y: 0 }, viewport: { once: true, margin: '0px 0px -12% 0px' } } : { animate: { y: 0 } })}
-            transition={{ duration: 1.15, ease: EASE, delay: delay + i * stagger }}
-          >
-            {l}
+      {lines
+        .map((l, i) => (
+          <m.span key={i} className={`block overflow-hidden pb-[0.14em] -mb-[0.14em] ${lineClass}`} initial={reduce ? false : 'hidden'} {...trigger}>
+            <m.span
+              className="block"
+              variants={{ hidden: { y: '108%' }, show: { y: 0 } }}
+              transition={{ duration: 1.15, ease: EASE, delay: delay + i * stagger }}
+            >
+              {l}
+            </m.span>
           </m.span>
-        </span>
-      ))}
+        ))
+        .flatMap((el, i) => (i ? [' ', el] : [el]))}
     </>
   );
 }

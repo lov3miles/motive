@@ -195,7 +195,7 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
     const cv = fxRef.current!;
     const root = host.current!;
     const ctx = cv.getContext('2d')!;
-    const spins = [...root.querySelectorAll<SVGGElement>('[data-spin]')];
+    const spins = [...root.querySelectorAll<HTMLElement>('[data-spin]')];
     const wheelEl = root.querySelector<HTMLElement>('.wheel');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -203,8 +203,11 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
     const gl = cg.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true });
     let prog: WebGLProgram | null = null;
     let tex: WebGLTexture | null = null;
+    let buf: WebGLBuffer | null = null;
     const U: Record<string, WebGLUniformLocation | null> = {};
-    if (gl) {
+    const initGL = () => {
+      if (!gl) return;
+      prog = null;
       const vs = compile(gl, gl.VERTEX_SHADER, VERT);
       const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
       if (vs && fs) {
@@ -216,7 +219,7 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
       }
       if (prog) {
         gl.useProgram(prog);
-        const buf = gl.createBuffer();
+        buf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, 'aPos');
@@ -231,7 +234,17 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.uniform1i(U.uMap, 0);
       }
-    }
+    };
+    initGL();
+    // Видеокарта может сбросить контекст (часто на телефонах): ждём восстановления и собираем всё заново
+    let glLost = false;
+    const onLost = (e: Event) => { e.preventDefault(); glLost = true; };
+    const onRestored = () => { glLost = false; initGL(); layout(true); draw(true); };
+    cg.addEventListener('webglcontextlost', onLost);
+    cg.addEventListener('webglcontextrestored', onRestored);
+    // Слабая видеокарта: если кадры долгие, дым замирает (рисуется один кадр), искры и колесо живут дальше
+    let glFrozen = false;
+    let slowSum = 0, slowN = 0;
 
     let w = 0, h = 0, mobile = false;
     let ex = 0, ey = 0; // начало шлейфа (под шиной)
@@ -310,21 +323,15 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, GW, GH, 0, gl.RGBA, gl.FLOAT, data);
     };
 
-    const layout = () => {
+    // Карта шлейфа дорогая (миллионы операций): пересобираем, только если сменился размер или место колеса
+    let mapKey = '';
+    const layout = (force = false) => {
       const r = cv.getBoundingClientRect();
       w = r.width;
       h = r.height;
       if (!w || !h) return;
       mobile = w < 700 || h > w * 1.1; // телефон или вертикальный планшет: колесо внизу
       const dpr = Math.min(devicePixelRatio || 1, 2);
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // дым мягкий: считаем его в пониженном разрешении, браузер растянет плавно
-      const q = (mobile ? 0.55 : 0.62) * Math.min(dpr, 1.5);
-      cg.width = Math.round(w * q);
-      cg.height = Math.round(h * q);
-
       if (wheelEl) {
         const b = wheelEl.getBoundingClientRect();
         const wx = b.left - r.left + b.width / 2;
@@ -338,8 +345,19 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
         ex = wx + Math.cos(a) * wr * 0.86 + wr * 0.1;
         ey = Math.min(wy + Math.sin(a) * wr * 0.9, h - 8);
       }
-      buildPath();
-      buildMap();
+      const key = [w, h, dpr, ex, ey].map((v) => Math.round(v)).join('|');
+      if (force || key !== mapKey) {
+        mapKey = key;
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // дым мягкий: считаем его в пониженном разрешении, браузер растянет плавно
+        const q = (mobile ? 0.55 : 0.62) * Math.min(dpr, 1.5);
+        cg.width = Math.round(w * q);
+        cg.height = Math.round(h * q);
+        buildPath();
+        buildMap();
+      }
 
       const els = [...root.querySelectorAll<HTMLElement>('[data-fx-guard]')].slice(0, MAX_GUARDS);
       guards = new Float32Array(MAX_GUARDS * 4);
@@ -370,8 +388,8 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
       // дым течёт от шины к хвосту
       flow += dt * (70 + speed * 900);
       angle -= dt * (12 + speed * 320);
-      const a = angle.toFixed(2);
-      for (const g of spins) g.setAttribute('transform', `rotate(${a})`);
+      const a = `rotate(${angle.toFixed(2)}deg)`;
+      for (const g of spins) g.style.transform = a;
 
       sparkAcc += dt * (1.2 + speed * 55);
       while (sparkAcc >= 1) { emitSpark(speed); sparkAcc -= 1; }
@@ -386,9 +404,9 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
       }
     };
 
-    const draw = () => {
+    const draw = (force = false) => {
       const boost = Math.min(1, speed);
-      if (gl && prog) {
+      if (gl && prog && !glLost && (!glFrozen || force)) {
         gl.viewport(0, 0, cg.width, cg.height);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -435,12 +453,16 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
 
     layout();
     for (let i = 0; i < 20; i++) step(1 / 30);
-    draw();
+    draw(true);
 
     let raf = 0, last = 0, visible = true;
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
+      if (!glFrozen && slowN < 120) {
+        slowSum += dt; slowN++;
+        if (slowN === 120 && slowSum / slowN > 0.03) glFrozen = true;
+      }
       step(dt);
       draw();
       if (visible) raf = requestAnimationFrame(loop);
@@ -457,11 +479,31 @@ export function HeroFx({ host, className = '' }: { host: RefObject<HTMLElement |
     let rt = 0;
     const ro = new ResizeObserver(() => {
       clearTimeout(rt);
-      rt = window.setTimeout(() => { layout(); draw(); }, 60);
+      rt = window.setTimeout(() => { layout(); draw(true); }, 60);
     });
     ro.observe(cv);
+    // Пересчитать, когда догрузятся шрифты и закончится появление колеса и текста:
+    // до этого размеры текста и положение шины ещё меняются
+    let alive = true;
+    const relayout = () => { if (alive) { layout(); draw(true); } };
+    document.fonts?.ready.then(relayout);
+    const settle = window.setTimeout(relayout, 1500);
     start();
-    return () => { cancelAnimationFrame(raf); clearTimeout(rt); io.disconnect(); ro.disconnect(); };
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(rt);
+      clearTimeout(settle);
+      io.disconnect();
+      ro.disconnect();
+      cg.removeEventListener('webglcontextlost', onLost);
+      cg.removeEventListener('webglcontextrestored', onRestored);
+      if (gl) {
+        if (prog) gl.deleteProgram(prog);
+        if (tex) gl.deleteTexture(tex);
+        if (buf) gl.deleteBuffer(buf);
+      }
+    };
   }, [host]);
 
   return (
