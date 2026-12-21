@@ -11,8 +11,12 @@ const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 /** Подставляет в index.html название и SEO из brand/site.ts, кладёт sitemap.xml и robots.txt */
 function seo(): Plugin {
   const metrika = site.metrika
-      ? `<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${site.metrika},'init',{webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});</script><noscript><div><img src="https://mc.yandex.ru/watch/${site.metrika}" style="position:absolute;left:-9999px" alt="" /></div></noscript>`
+      ? `<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${site.metrika},'init',{webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});</script>`
       : '';
+  // Пиксель для браузеров без JavaScript: внутри <noscript> в <head> такое нельзя, поэтому он в <body>
+  const metrikaPixel = site.metrika
+    ? `<noscript><div><img src="https://mc.yandex.ru/watch/${site.metrika}" style="position:absolute;left:-9999px" alt="" /></div></noscript>`
+    : '';
   const contactsHtml = [
     '<h2>Связаться</h2><ul>',
     ...team.map((t) => `<li>${esc(t.name)}: <a href="https://t.me/${t.telegram}">@${t.telegram}</a></li>`),
@@ -52,6 +56,7 @@ function seo(): Plugin {
     }).replace(/</g, '\\u003c'),
     // То же содержание обычным HTML — для поисковиков и браузеров без JavaScript
     SITE_METRIKA: metrika,
+    SITE_METRIKA_PIXEL: metrikaPixel,
     SITE_NOSCRIPT: [
       `<h1>${esc(site.tagline)}</h1>`,
       `<p>${esc(site.seo.description)}</p>`,
@@ -84,6 +89,9 @@ function seo(): Plugin {
                 description: pg.seo.description,
                 areaServed: { '@type': 'Country', name: 'Россия' },
                 provider: { '@type': 'ProfessionalService', name: site.name, url: `${site.url}/` },
+                offers: pg.offer
+                  ? { '@type': 'Offer', name: pg.offer.name, priceSpecification: { '@type': 'PriceSpecification', minPrice: pg.offer.price, priceCurrency: 'RUB' } }
+                  : undefined,
               },
               {
                 '@type': 'BreadcrumbList',
@@ -102,10 +110,12 @@ function seo(): Plugin {
             `<p><a href="/">${esc(site.name)}</a> / ${esc(pg.crumb)}</p>`,
             `<h1>${esc(pg.h1)}</h1>`,
             `<p>${esc(pg.lead)}</p>`,
-            list('Где вас ищут', pg.channels),
-            list('Что делаем', pg.work),
-            list('Как работаем', pg.steps),
-            plansHtml,
+            list(pg.channels.kicker, pg.channels.items),
+            list('Что делаем', pg.work.items),
+            list('Как работаем', pg.steps.items),
+            pg.offer
+              ? `<h2>Цена</h2><p><b>${esc(pg.offer.name)}</b>, от ${pg.offer.price.toLocaleString('ru-RU')} ₽: ${esc(pg.offer.for)}</p><ul>${pg.offer.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+              : plansHtml,
             `<h2>Частые вопросы</h2>${pg.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}`,
             contactsHtml,
           ].join(''),
