@@ -27,8 +27,10 @@ export const services = [
     title: 'Продвижение',
     line: 'Яндекс Карты и 2ГИС под ключ, SEO сайта. Вас находят те, кто ищет сервис рядом.',
     interest: 'Продвижение',
+    /** Своя страница: строка ведёт туда, а не в заявку */
+    href: '/reklama/',
   },
-] as const satisfies readonly { id: string; title: string; line: string; interest: Interest }[];
+] as const satisfies readonly { id: string; title: string; line: string; interest: Interest; href?: string }[];
 
 export const plans = [
   {
