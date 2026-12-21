@@ -175,10 +175,10 @@ export function Contact({ n = '04' }: { n?: string } = {}) {
 export function Footer() {
   return (
     <footer data-theme="dark" className="bg-ink text-white">
-      <div className="wrap label flex items-center justify-between gap-4 border-t border-white/15 py-5 text-white/60">
+      <div className="wrap label flex flex-wrap items-center justify-between gap-x-4 border-t border-white/15 py-5 text-white/60">
         <span>© {site.year} {site.name}</span>
         {/* Отдельные страницы услуг. Текущую не показываем. */}
-        <nav aria-label="Услуги" className="flex flex-wrap items-center gap-x-6">
+        <nav aria-label="Услуги" className="order-first flex w-full flex-wrap items-center gap-x-6 border-b border-white/15 pb-3 md:order-none md:w-auto md:border-0 md:pb-0">
           {pages.filter((pg) => typeof location === 'undefined' || !location.pathname.startsWith(`/${pg.path}/`)).map((pg) => (
             <a key={pg.path} href={`/${pg.path}/`} className="ulink inline-flex min-h-[44px] items-center hover:text-white">
               {pg.crumb}

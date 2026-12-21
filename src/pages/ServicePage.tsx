@@ -62,7 +62,11 @@ function Hero({ P }: { P: Page }) {
           <m.p {...fade(0.55)} data-fx-guard className="t-lead max-w-[36ch] text-ink-2">{typo(P.lead)}</m.p>
           <m.div {...fade(0.7)} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <BtnLink href="#contact" variant="dark" icon="right">{P.cta}</BtnLink>
-            <BtnLink href="#what" variant="line">Что входит</BtnLink>
+            {P.secondary ? (
+              <BtnLink href={P.secondary.href} external={P.secondary.external} variant="line" icon={P.secondary.external ? 'out' : undefined}>{P.secondary.label}</BtnLink>
+            ) : (
+              <BtnLink href="#what" variant="line">Что входит</BtnLink>
+            )}
           </m.div>
           <m.ul {...fade(0.85)} data-fx-guard className="grid grid-cols-3 gap-x-[var(--gutter)]">
             {P.facts.map((f) => (
