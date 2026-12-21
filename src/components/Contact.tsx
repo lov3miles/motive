@@ -1,3 +1,4 @@
+import { goal } from '../lib/metrika';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { contacts, site, team } from '@brand/site';
@@ -44,6 +45,7 @@ export function Contact() {
       return;
     }
     setError('');
+    goal('lead_form', { channel: leads.mode === 'api' ? 'api' : channel, interest: interest || 'нет' });
     if (leads.mode === 'api') {
       setBusy(true);
       const ok = await sendLeadApi(lead);

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useRef, useState, type MouseEvent } from 'react';
+import { goal } from '../lib/metrika';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, m, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { projects, type Project } from '@brand/projects';
 import { Kicker, Lines } from './ui/Lines';
@@ -79,6 +80,9 @@ function Stage({ p, onOpen }: { p: Project; onOpen: () => void }) {
 function Case({ p, i }: { p: Project; i: number }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+  useEffect(() => {
+    if (open) goal('demo_open', { project: p.name });
+  }, [open, p.name]);
   const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   return (
     <article className="grid grid-cols-12 items-end gap-x-[var(--gutter)] gap-y-10 border-t border-line-strong py-14 md:py-20">

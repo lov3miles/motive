@@ -5,6 +5,9 @@ import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import App from './App.tsx';
+import { trackContactLinks } from './lib/metrika';
+
+trackContactLinks();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
