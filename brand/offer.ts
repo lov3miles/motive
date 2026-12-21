@@ -1,7 +1,7 @@
 /** Что делаем, тарифы и варианты для формы. Меняется здесь — компоненты трогать не нужно. */
 
 export type Interest = (typeof interests)[number];
-export const interests = ['Сайт', 'Онлайн-запись', 'Telegram-бот', 'Всё вместе', 'Другое'] as const;
+export const interests = ['Сайт', 'Онлайн-запись', 'Telegram-бот', 'Продвижение', 'Всё вместе', 'Другое'] as const;
 
 export const services = [
   {
@@ -21,6 +21,12 @@ export const services = [
     title: 'Автоматизация',
     line: 'Заявка сразу приходит вам в Telegram: имя, машина, услуга и время. Подтвердить запись можно одной кнопкой.',
     interest: 'Telegram-бот',
+  },
+  {
+    id: 'promo',
+    title: 'Продвижение',
+    line: 'Яндекс Карты и 2ГИС под ключ, SEO сайта. Вас находят те, кто ищет сервис рядом.',
+    interest: 'Продвижение',
   },
 ] as const satisfies readonly { id: string; title: string; line: string; interest: Interest }[];
 

@@ -4,7 +4,7 @@ import { ArrowRight } from './ui/Icons';
 import { emit, goToLead } from '../lib/bus';
 import { typo } from '../lib/typo';
 
-/** Три строки-услуги. При наведении строка заливается чёрным снизу вверх, клик ведёт в заявку с выбранной услугой. */
+/** Строки-услуги. При наведении строка заливается чёрным снизу вверх, клик ведёт в заявку с выбранной услугой. */
 export function Services() {
   return (
     <section id="services" aria-labelledby="services-title" className="py-24 md:py-32">
@@ -13,7 +13,7 @@ export function Services() {
           <div className="col-span-12">
             <Kicker n="02">Что делаем</Kicker>
             <h2 id="services-title" className="t-h2 mt-6">
-              <Lines lines={['Сайт, запись', <span className="dim">и&nbsp;заявки в&nbsp;Telegram</span>]} inView />
+              <Lines lines={['Сайт, запись', <span className="dim">и&nbsp;продвижение</span>]} inView />
             </h2>
           </div>
         </div>
