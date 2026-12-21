@@ -35,7 +35,7 @@ export function Services() {
                   {link && (
                     <span className="label mt-4 inline-flex items-center gap-2 text-ink transition-colors duration-500 group-hover:text-accent">
                       <span className="dot border-accent bg-accent" aria-hidden="true" />
-                      Подробнее о продвижении
+                      {'more' in s ? s.more : 'Подробнее'}
                       <ArrowRight className="ico !h-4 !w-4 transition-transform duration-500 group-hover:translate-x-1" />
                     </span>
                   )}

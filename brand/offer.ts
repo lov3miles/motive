@@ -9,6 +9,8 @@ export const services = [
     title: 'Сайт',
     line: 'Услуги, цены и ваши работы «до и после». Клиент понимает, что вы умеете, ещё до звонка.',
     interest: 'Сайт',
+    href: '/sajt/',
+    more: 'Подробнее о сайтах',
   },
   {
     id: 'booking',
@@ -21,6 +23,8 @@ export const services = [
     title: 'Автоматизация',
     line: 'Заявка сразу приходит вам в Telegram: имя, машина, услуга и время. Подтвердить запись можно одной кнопкой.',
     interest: 'Telegram-бот',
+    href: '/bot/',
+    more: 'Подробнее о ботах',
   },
   {
     id: 'promo',
@@ -29,8 +33,9 @@ export const services = [
     interest: 'Продвижение',
     /** Своя страница: строка ведёт туда, а не в заявку */
     href: '/reklama/',
+    more: 'Подробнее о продвижении',
   },
-] as const satisfies readonly { id: string; title: string; line: string; interest: Interest; href?: string }[];
+] as const satisfies readonly { id: string; title: string; line: string; interest: Interest; href?: string; more?: string }[];
 
 export const plans = [
   {
