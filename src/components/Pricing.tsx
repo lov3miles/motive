@@ -8,13 +8,13 @@ import { rub, typo } from '../lib/typo';
  * Три тарифа колонками, без карточек: только тонкие линии, как в референсе.
  * Средний выделен чёрной полосой сверху и оранжевой кнопкой.
  */
-export function Pricing() {
+export function Pricing({ n = '03' }: { n?: string } = {}) {
   return (
     <section id="prices" aria-labelledby="prices-title" className="pb-24 md:pb-32">
       <div className="wrap">
         <div className="grid grid-cols-12 items-end gap-x-[var(--gutter)] gap-y-6 pb-12 md:pb-16">
           <div className="col-span-12 md:col-span-8">
-            <Kicker n="03">Цены</Kicker>
+            <Kicker n={n}>Цены</Kicker>
             <h2 id="prices-title" className="t-h2 mt-6">
               <Lines lines={['Три тарифа,', <span className="dim">запуск за&nbsp;неделю</span>]} inView />
             </h2>

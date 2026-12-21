@@ -24,7 +24,7 @@ const validContact = (v: string) => {
 };
 
 /** Финал страницы: одна строка заявки, контакты и подвал в одном чёрном экране */
-export function Contact() {
+export function Contact({ n = '04' }: { n?: string } = {}) {
   const [contact, setContact] = useState('');
   const [interest, setInterest] = useState<string>('');
   const [error, setError] = useState('');
@@ -77,7 +77,7 @@ export function Contact() {
   return (
     <section id="contact" data-theme="dark" aria-labelledby="contact-title" className="flex min-h-[100svh] flex-col bg-ink text-white">
       <div className="wrap flex flex-1 flex-col justify-center py-24 md:py-28">
-        <Kicker n="04" dark>Заявка</Kicker>
+        <Kicker n={n} dark>Заявка</Kicker>
         <h2 id="contact-title" className="t-h2 mt-6 max-w-[14ch]">
           <Lines lines={['Обсудим', <>ваш&nbsp;сервис?</>]} inView />
         </h2>

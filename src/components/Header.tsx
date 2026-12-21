@@ -4,7 +4,7 @@ import { contacts } from '@brand/site';
 import { Logo } from './ui/Logo';
 import { tgLink } from '../lib/links';
 
-const nav = [
+const homeNav = [
   { href: '#works', label: 'Работы' },
   { href: '#services', label: 'Что делаем' },
   { href: '#prices', label: 'Цены' },
@@ -14,7 +14,9 @@ const nav = [
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Шапка в духе сетки: логотип + пункты-колонки с кружком и линией. Над тёмными секциями — светлая. */
-export function Header() {
+export function Header({ home }: { home?: string } = {}) {
+  // На отдельной странице логотип ведёт на главную, а «Что делаем» — к своему блоку
+  const nav = home ? homeNav.map((n) => (n.href === '#services' ? { ...n, href: '#what' } : n)) : homeNav;
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -65,7 +67,7 @@ export function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bg} ${ink}`}>
       <div className="wrap grid h-[var(--header-h)] grid-cols-12 items-center gap-x-[var(--gutter)]">
-        <a href="#top" className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4" aria-label="MOTIVE — наверх" onClick={() => setOpen(false)}>
+        <a href={home ?? '#top'} className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4" aria-label={home ? 'MOTIVE — на главную' : 'MOTIVE — наверх'} onClick={() => setOpen(false)}>
           <Logo />
         </a>
 

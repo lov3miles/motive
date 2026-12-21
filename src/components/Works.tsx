@@ -136,13 +136,13 @@ function Case({ p, i }: { p: Project; i: number }) {
   );
 }
 
-export function Works() {
+export function Works({ n = '01' }: { n?: string } = {}) {
   return (
     <section id="works" aria-labelledby="works-title" className="pt-24 md:pt-32">
       <div className="wrap">
         <div className="grid grid-cols-12 items-end gap-x-[var(--gutter)] gap-y-6 pb-14 md:pb-20">
           <div className="col-span-12">
-            <Kicker n="01">Работы</Kicker>
+            <Kicker n={n}>Работы</Kicker>
             <h2 id="works-title" className="t-h2 mt-6">
               <Lines lines={['Наши работы']} inView />
             </h2>
