@@ -113,13 +113,13 @@ export default function ServicePageView({ P }: { P: Page }) {
   ];
 
   return (
-    <Shell kind="service" path={P.path} bar={{ label: P.cta, interest }}>
+    <Shell kind="service" path={P.path} bar={{ interest }}>
       <Hero h1Lines={P.h1Lines} lead={P.lead} facts={P.facts} crumb={P.crumb}>
         <BtnLink href="#contact" variant="dark" icon="right" onClick={toLead(interest)}>{P.cta}</BtnLink>
         {P.secondary ? (
-          <BtnLink href={P.secondary.href} external={P.secondary.external} variant="line" icon={P.secondary.external ? 'out' : undefined}>{P.secondary.label}</BtnLink>
+          <BtnLink href={P.secondary.href} external={P.secondary.external} variant="glass" icon={P.secondary.external ? 'out' : undefined}>{P.secondary.label}</BtnLink>
         ) : (
-          <BtnLink href="#what" variant="line">Что входит</BtnLink>
+          <BtnLink href="#what" variant="glass">Что входит</BtnLink>
         )}
       </Hero>
       {blocks.map((b, i) => b(`0${i + 1}`))}

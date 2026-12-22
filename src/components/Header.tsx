@@ -3,25 +3,14 @@ import { contacts } from '@brand/site';
 import { Logo } from './ui/Logo';
 import { index } from './ui/Lines';
 import { tgLink } from '../lib/links';
+import { pageNav, type PageKind } from '../lib/pageNav';
+import { useSection } from '../hooks/useSection';
+import { LiquidNav } from './liquid/LiquidNav';
 
-type NavItem = { href: string; label: string; short?: string; cta?: boolean };
-
-const homeNav: NavItem[] = [
-  { href: '#works', label: 'Работы' },
-  { href: '#services', label: 'Что делаем' },
-  { href: '#prices', label: 'Цены' },
-  { href: '#contact', label: 'Обсудить проект', short: 'Заявка', cta: true },
-];
-
-/** Меню страницы: на странице услуги «Что делаем» ведёт к своему блоку, на служебных всё ведёт на главную */
-const navFor = (kind: PageKind) =>
-  homeNav.map((n) => ({ ...n, href: kind === 'plain' ? `/${n.href}` : kind === 'service' && n.href === '#services' ? '#what' : n.href }));
-
-export type PageKind = 'home' | 'service' | 'plain';
-
-/** Шапка в духе сетки: логотип + пункты-колонки с кружком и линией. Над тёмными секциями — светлая. */
+/** Шапка: логотип и стеклянное меню. При прокрутке логотип тоже встаёт на стекло. Над тёмными секциями стекло тёмное. */
 export function Header({ kind }: { kind: PageKind }) {
-  const nav = navFor(kind);
+  const nav = pageNav(kind);
+  const at = useSection(nav.map((n) => n.href));
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -71,44 +60,38 @@ export function Header({ kind }: { kind: PageKind }) {
   }, [open]);
 
   const ink = dark || open ? 'text-white' : 'text-ink';
-  const bg = open ? 'bg-ink' : solid ? (dark ? 'bg-ink/80 backdrop-blur-md' : 'bg-bg/80 backdrop-blur-md') : 'bg-transparent';
+  const glass = solid && !open ? `glass ${dark ? 'glass-dark' : ''}` : '';
 
   return (
-    <header data-ring={dark || open ? 'light' : undefined} className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bg} ${ink}`}>
+    <header data-ring={dark || open ? 'light' : undefined} className={`head fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${open ? 'bg-ink' : ''} ${ink}`}>
       <div className="wrap grid h-[var(--header-h)] grid-cols-12 items-center gap-x-[var(--gutter)]">
         <a
           href={kind === 'home' ? '#top' : '/'}
-          className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4"
+          className={`head-pill col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4 ${glass}`}
           aria-label={kind === 'home' ? 'MOTIVE, наверх' : 'MOTIVE, на главную'}
           onClick={() => setOpen(false)}
         >
           <Logo />
         </a>
 
-        <nav aria-label="Основное" className="col-span-8 hidden h-full grid-cols-4 gap-x-[var(--gutter)] md:grid">
-          {nav.map((n, i) => (
-            <a key={n.href} href={n.href} className="group relative flex h-full items-center gap-3">
-              <span className={`dot transition-colors duration-300 ${n.cta ? 'border-accent bg-accent' : 'group-hover:border-accent group-hover:bg-accent'}`} aria-hidden="true" />
-              <span className="label whitespace-nowrap">
-                {n.short ? (
-                  <>
-                    <span className="lg:hidden">{n.short}</span>
-                    <span className="hidden lg:inline">{n.label}</span>
-                  </>
-                ) : (
-                  n.label
-                )}
-              </span>
-              <span aria-hidden="true" className="draw-x absolute inset-x-0 bottom-[10px] h-px bg-current opacity-30" style={{ animationDelay: `${200 + i * 80}ms` }} />
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-[10px] h-px origin-left scale-x-0 bg-current transition-transform duration-500 ease-[var(--ease-expo)] group-hover:scale-x-100" />
-            </a>
-          ))}
-        </nav>
+        <div className="col-span-8 hidden justify-self-end md:block">
+          <LiquidNav
+            label="Основное"
+            dark={dark}
+            active={at}
+            rest={nav.length - 1}
+            items={nav.map((n) => ({
+              href: n.href,
+              icon: n.cta ? <span className="dot border-accent bg-accent" /> : undefined,
+              label: n.short ? <><span className="lg:hidden">{n.short}</span><span className="hidden lg:inline">{n.label}</span></> : n.label,
+            }))}
+          />
+        </div>
 
         <button
           ref={toggle}
           type="button"
-          className="col-span-6 flex h-11 items-center justify-end gap-3 justify-self-end md:hidden"
+          className={`head-pill head-pill-end col-span-6 flex h-11 items-center justify-end gap-3 justify-self-end md:hidden ${glass}`}
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}

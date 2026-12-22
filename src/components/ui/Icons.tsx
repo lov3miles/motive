@@ -42,3 +42,13 @@ export const Mail = ({ className = 'ico' }: P) => (
 export const Copy = ({ className = 'ico' }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.500V4.500A1.500 1.500 0 0 1 4.500 3h9A1.500 1.500 0 0 1 15 4.500V5" /></svg>
 );
+/** Колесо: раздел услуг в панели телефона */
+export const WheelIcon = ({ className = 'ico' }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.4" /><path d="M12 3.5v6.1M12 14.4v6.1M3.5 12h6.1M14.4 12h6.1" /></svg>
+);
+export const Ruble = ({ className = 'ico' }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><path d="M8 20V4.5h5.5a4.5 4.5 0 0 1 0 9H5M5 17h8" /></svg>
+);
+export const Plane = ({ className = 'ico' }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}><path d="M21 12.2 3.6 5.4l2.7 6.8-2.7 6.4L21 12.2Zm-14.7 0H13" /></svg>
+);

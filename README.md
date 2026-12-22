@@ -35,6 +35,8 @@ npm test           # проверка формы, типографики и со
 | Цвета, типографика, кнопки, анимации | `src/index.css` |
 | Насколько бледное колесо на первом экране | `--wheel-strength` в `src/index.css` (компьютер и телефон отдельно) |
 | Насколько густой дым внизу, у шины | `--smoke-strength` там же |
+| Прозрачность и цвет стекла в меню | блок «ЖИДКОЕ СТЕКЛО» там же, `--g-tint` |
+| Пункты меню и нижней панели телефона | `src/lib/pageNav.ts`, подписи панели — `src/components/MobileBar.tsx` |
 | Само колесо, дым, искры | `src/components/hero/`, картинка колеса собирается в `scripts/wheel/` |
 | Какие куски шрифта грузятся | `src/fonts.css` |
 
@@ -82,3 +84,7 @@ npm test           # проверка формы, типографики и со
 
 GitHub Pages: `.github/workflows/pages.yml` собирает, проверяет тестами и выкладывает при пуше в `main`.
 Один раз в репозитории: Settings → Pages → Source: **GitHub Actions**. Адрес: `https://motivedigital.ru/` (свой домен задан в Settings → Pages → Custom domain; старый `lov3miles.github.io/motive/` перенаправляет туда).
+
+## Чужой код
+
+Вода в меню (`src/components/liquid/water.ts`) сделана на основе Liquid Navbar из Nimbus UI, автор Guglielmo Giannattasio, лицензия MIT: https://21st.dev/@gughigug/components/liquid-glass-navbar

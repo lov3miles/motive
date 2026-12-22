@@ -118,7 +118,7 @@ export function Contact({ n }: { n: string }) {
           <label htmlFor="lead-contact" className="label block text-white/70">Телефон или @ник в Telegram</label>
           <div
             data-error={error ? '' : undefined}
-            className="mt-2 flex flex-col gap-5 md:flex-row md:items-end md:gap-8 md:border-b-2 md:border-white/40 md:pb-3 md:transition-colors md:focus-within:border-white md:data-error:border-[#ff8a5c]"
+            className="glass-field mt-2 flex flex-col gap-2.5 md:flex-row"
           >
             <input
               ref={input}
@@ -138,7 +138,7 @@ export function Contact({ n }: { n: string }) {
               aria-invalid={!!error}
               aria-describedby={error ? 'lead-err lead-hint' : 'lead-interest lead-hint'}
               // Вебвизор не записывает ни нажатия клавиш, ни содержимое поля
-              className="ym-disable-keys ym-hide-content min-w-0 flex-1 rounded-none border-b-2 border-white/40 bg-transparent py-2 text-[clamp(22px,3.4vw,52px)] font-[650] leading-[1.15] tracking-[-0.02em] text-white transition-colors placeholder:text-white/45 focus:border-white focus-visible:!outline-none aria-invalid:border-[#ff8a5c] md:border-0"
+              className="ym-disable-keys ym-hide-content min-w-0 flex-1 bg-transparent px-4 py-3.5 text-[clamp(22px,3.4vw,52px)] font-[650] leading-[1.15] tracking-[-0.02em] text-white placeholder:text-white/60 focus-visible:!outline-none md:px-7 md:py-2"
             />
             <Btn type="submit" variant="accent" disabled={busy} className="w-full shrink-0 md:w-auto" icon={link ? <TelegramLogo className="ico !h-5 !w-5" /> : 'right'}>
               {link ? 'Написать в Telegram' : busy ? 'Отправляем…' : 'Отправить'}

@@ -1,7 +1,7 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from './Icons';
 
-type Common = { children: string; variant?: 'dark' | 'accent' | 'line'; icon?: 'right' | 'out' | ReactNode; className?: string };
+type Common = { children: string; variant?: 'dark' | 'accent' | 'line' | 'glass'; icon?: 'right' | 'out' | ReactNode; className?: string };
 
 function Inner({ children, icon }: { children: string; icon?: Common['icon'] }) {
   return (

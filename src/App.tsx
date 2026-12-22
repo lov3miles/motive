@@ -16,7 +16,7 @@ export default function App() {
     <Shell kind="home" bar={{}}>
       <Hero h1Lines={home.h1Lines} lead={home.lead} facts={home.facts}>
         <BtnLink href="#contact" variant="dark" icon="right">Обсудить проект</BtnLink>
-        <BtnLink href="#works" variant="line">Посмотреть работы</BtnLink>
+        <BtnLink href="#works" variant="glass">Посмотреть работы</BtnLink>
       </Hero>
       <Stripes />
       <Marquee />
