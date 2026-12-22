@@ -3,14 +3,60 @@ import { site } from '@brand/site';
 /** Цели Яндекс Метрики. Их же нужно завести в интерфейсе: Цели → JavaScript-событие, идентификатор как здесь. */
 export type Goal = 'lead_form' | 'click_telegram' | 'click_whatsapp' | 'click_email' | 'demo_open';
 
-type Ym = (id: number, method: 'reachGoal', goal: string, params?: Record<string, string>) => void;
+type Ym = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
+const w = () => window as unknown as { ym?: Ym };
 
-export function goal(name: Goal, params?: Record<string, string>) {
-  const ym = (window as unknown as { ym?: Ym }).ym;
-  if (site.metrika && ym) ym(site.metrika, 'reachGoal', name, params);
+const KEY = 'motive-metrika';
+export type Consent = 'yes' | 'no' | null;
+
+export function getConsent(): Consent {
+  try {
+    const v = localStorage.getItem(KEY);
+    return v === 'yes' || v === 'no' ? v : null;
+  } catch {
+    return null;
+  }
 }
 
-/** Клики по ссылкам на мессенджеры и почту по всему сайту: шапка, мобильная кнопка, контакты, демо-бот. */
+/** Решение посетителя. «Да» включает счётчик сразу; отказ после согласия — перезагрузкой, чтобы счётчик точно исчез */
+export function setConsent(v: 'yes' | 'no') {
+  const was = getConsent();
+  try {
+    localStorage.setItem(KEY, v);
+  } catch {
+    // Хранилище закрыто: решение действует до конца визита
+  }
+  if (v === 'yes') loadMetrika();
+  else if (was === 'yes') location.reload();
+}
+
+function loadMetrika() {
+  if (!site.metrika || w().ym) return;
+  const ym: Ym = (...args) => {
+    (ym.a ??= []).push(args);
+  };
+  ym.l = Date.now();
+  w().ym = ym;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://mc.yandex.ru/metrika/tag.js';
+  document.head.append(s);
+  // trackLinks выключен: в адресах t.me и wa.me лежит текст заявки, в отчёты он попасть не должен
+  ym(site.metrika, 'init', { webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: false });
+}
+
+/** Счётчик грузится после страницы и, если так настроено в brand/site.ts, только с согласия */
+export function startMetrika() {
+  if (!site.metrika || (site.metrikaConsent && getConsent() !== 'yes')) return;
+  if (document.readyState === 'complete') loadMetrika();
+  else window.addEventListener('load', loadMetrika, { once: true });
+}
+
+export function goal(name: Goal, params?: Record<string, string>) {
+  if (site.metrika) w().ym?.(site.metrika, 'reachGoal', name, params);
+}
+
+/** Клики по ссылкам на мессенджеры и почту по всему сайту: меню, контакты, демо-бот. */
 export function trackContactLinks() {
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.('a[href]');

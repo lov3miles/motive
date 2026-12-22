@@ -1,29 +1,18 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { asset } from '../../lib/links';
 import { useOnScreen } from '../../hooks/useInView';
 
-/** Масштабирует устройство из devices.css (у него фиксированный размер) под ширину контейнера */
-function Fit({ w, h, children, className = '' }: { w: number; h: number; children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [s, setS] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setS(e.contentRect.width / w));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [w]);
+/** Рамки из devices.css рисуются в фиксированном размере. Под ширину места их подгоняет CSS (.fit), без скриптов */
+function Fit({ w, h, children }: { w: number; h: number; children: ReactNode }) {
   return (
-    <div ref={ref} className={`relative ${className}`} style={{ aspectRatio: `${w} / ${h}` }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: w, height: h, transform: `scale(${s})`, visibility: s ? 'visible' : 'hidden' }}>
-        {children}
-      </div>
+    <div className="fit" style={{ '--w': `${w}px`, aspectRatio: `${w} / ${h}` } as CSSProperties}>
+      <div style={{ width: w, height: h }}>{children}</div>
     </div>
   );
 }
 
 /** Длинный скрин нашего сайта, медленно прокручивающийся внутри экрана. Играет, только пока виден. */
-export function Feed({ name, alt, shift = '-72%', time = '26s', eager = false, delay = '0s', width, sizes }: { name: string; alt: string; shift?: string; time?: string; eager?: boolean; delay?: string; width: number; sizes: string }) {
+export function Feed({ name, alt, shift = '-72%', time = '26s', delay = '0s', width, sizes }: { name: string; alt: string; shift?: string; time?: string; delay?: string; width: number; sizes: string }) {
   // Две ширины: телефон с маленькой рамкой берёт половинную картинку
   const set = (ext: string) => `${asset(`shots/${name}-sm.${ext}`)} ${width / 2}w, ${asset(`shots/${name}.${ext}`)} ${width}w`;
   const [ref, on] = useOnScreen<HTMLDivElement>();
@@ -35,10 +24,10 @@ export function Feed({ name, alt, shift = '-72%', time = '26s', eager = false, d
         <img
           src={asset(`shots/${name}.jpg`)}
           alt={alt}
-          loading={eager ? 'eager' : 'lazy'}
+          loading="lazy"
           decoding="async"
           className="feed block w-full"
-          style={{ ['--feed-shift' as string]: shift, ['--feed-time' as string]: time, animationDelay: delay }}
+          style={{ '--feed-shift': shift, '--feed-time': time, animationDelay: delay } as CSSProperties}
         />
       </picture>
     </div>
@@ -55,9 +44,9 @@ const Parts = () => (
   </>
 );
 
-export function MacBook({ children, className }: { children: ReactNode; className?: string }) {
+export function MacBook({ children }: { children: ReactNode }) {
   return (
-    <Fit w={740} h={434} className={className}>
+    <Fit w={740} h={434}>
       <div className="device device-macbook-pro device-spacegray">
         <div className="device-frame">
           <div className="device-screen overflow-hidden">{children}</div>
@@ -68,15 +57,22 @@ export function MacBook({ children, className }: { children: ReactNode; classNam
   );
 }
 
-export function IPhone({ children, className }: { children: ReactNode; className?: string }) {
+/** Рамка телефона в натуральном размере: 428×868, экран 390×830 */
+export function PhoneShell({ children }: { children: ReactNode }) {
   return (
-    <Fit w={428} h={868} className={className}>
-      <div className="device device-iphone-14-pro device-black">
-        <div className="device-frame">
-          <div className="device-screen overflow-hidden">{children}</div>
-        </div>
-        <Parts />
+    <div className="device device-iphone-14-pro device-black">
+      <div className="device-frame">
+        <div className="device-screen overflow-hidden bg-white">{children}</div>
       </div>
+      <Parts />
+    </div>
+  );
+}
+
+export function IPhone({ children }: { children: ReactNode }) {
+  return (
+    <Fit w={428} h={868}>
+      <PhoneShell>{children}</PhoneShell>
     </Fit>
   );
 }

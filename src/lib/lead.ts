@@ -1,8 +1,9 @@
 import { leads } from '@brand/leads';
 import { contacts } from '@brand/site';
-import { tgLink, waLink } from './links';
+import { mailLink, tgLink, waLink } from './links';
 
 export type Lead = { contact: string; interest?: string };
+export type Channel = 'telegram' | 'whatsapp' | 'email';
 
 export function leadText(l: Lead): string {
   return [
@@ -16,7 +17,7 @@ export function leadText(l: Lead): string {
 
 /**
  * api — POST на свой сервер (он пересылает в Telegram-бота студии; токен живёт только на сервере).
- * link — открываем чат с готовым текстом: заявка уйдёт, только когда человек нажмёт «Отправить».
+ * link — открываем чат или письмо с готовым текстом: заявка уйдёт, только когда человек нажмёт «Отправить».
  */
 export async function sendLeadApi(l: Lead): Promise<boolean> {
   if (leads.mode !== 'api' || !leads.apiUrl) return false;
@@ -33,7 +34,9 @@ export async function sendLeadApi(l: Lead): Promise<boolean> {
   }
 }
 
-export const leadLinks = (l: Lead) => ({
-  telegram: tgLink(contacts.telegram, leadText(l)),
-  whatsapp: waLink(leadText(l)),
-});
+export const leadLink = (l: Lead, channel: Channel) =>
+  channel === 'telegram'
+    ? tgLink(contacts.telegram, leadText(l))
+    : channel === 'whatsapp'
+      ? waLink(leadText(l))
+      : mailLink('Проект для автосервиса', leadText(l));

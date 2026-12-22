@@ -10,37 +10,42 @@ const TAU = Math.PI * 2;
 const p = (r: number, a: number) => `${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)}`;
 const deg = (d: number) => (d * Math.PI) / 180;
 
+// Повторяющиеся детали собраны в одну фигуру: в странице на сотни элементов меньше
 // Протектор: блоки по внешнему краю шины
 const treadBlocks = Array.from({ length: 90 }, (_, i) => {
   const a = (i / 90) * TAU;
   const w = deg(1.5);
   return `M${p(486, a - w)} L${p(500, a - w * 0.6)} L${p(500, a + w * 0.6)} L${p(486, a + w)} Z`;
-});
+}).join('');
 
 // Риски на боковине (как рельеф надписей), без марок
 const sideTicks = Array.from({ length: 140 }, (_, i) => {
   const a = (i / 140) * TAU;
   const long = i % 10 === 0;
   return `M${p(long ? 404 : 410, a)} L${p(418, a)}`;
-});
+}).join('');
 
 // Тормозной диск: три ряда отверстий со сдвигом
 const holes = [0, 1, 2].flatMap((ring) =>
   Array.from({ length: 30 }, (_, i) => {
     const a = (i / 30) * TAU + ring * deg(4);
-    return { c: p(176 + ring * 26, a), r: 6.5 - ring * 0.6 };
+    const r = 6.5 - ring * 0.6;
+    const R = 176 + ring * 26;
+    const x = Math.cos(a) * R, y = Math.sin(a) * R;
+    // круг двумя дугами, чтобы все отверстия были одной фигурой
+    return `M${(x - r).toFixed(2)},${y.toFixed(2)}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0`;
   }),
-);
+).join('');
 // Проточки: дуги-слоты между рядами
 const slots = Array.from({ length: 10 }, (_, i) => {
   const a = (i / 10) * TAU + deg(9);
   return `M${p(160, a)} Q${p(210, a + deg(7))} ${p(252, a + deg(19))}`;
-});
+}).join('');
 // Вентиляционные рёбра, видны на кромке диска
 const vanes = Array.from({ length: 48 }, (_, i) => {
   const a = (i / 48) * TAU;
   return `M${p(256, a)} L${p(264, a + deg(2))}`;
-});
+}).join('');
 
 // Спицы: 5 пар, у ступицы сходятся, к ободу расходятся
 type Spoke = { body: string; face: string; edge: string };
@@ -83,7 +88,7 @@ const hex = (cx: number, cy: number, r: number) =>
   }).join(' ');
 const nuts = Array.from({ length: 5 }, (_, i) => {
   const a = (i / 5) * TAU - Math.PI / 2 + TAU / 10;
-  return { x: Math.cos(a) * 66, y: Math.sin(a) * 66 };
+  return { x: +(Math.cos(a) * 66).toFixed(2), y: +(Math.sin(a) * 66).toFixed(2) };
 });
 
 // Суппорт: дуга поверх тормозного диска, справа сверху
@@ -162,15 +167,15 @@ export function Wheel({ className = '' }: { className?: string }) {
       */}
       <div data-spin className="wheel-layer">
         <svg viewBox="-510 -510 1020 1020" className="wheel-svg">
-          <g fill="#262626">{treadBlocks.map((d, i) => <path key={i} d={d} />)}</g>
-          <g stroke="#555" strokeWidth="2.2" strokeLinecap="round">{sideTicks.map((d, i) => <path key={i} d={d} />)}</g>
+          <path fill="#262626" d={treadBlocks} />
+          <path stroke="#555" strokeWidth="2.2" strokeLinecap="round" d={sideTicks} />
           <g clipPath="url(#w-rim-clip)">
             <circle r="266" fill="#444443" />
-            <g stroke="#2e2e2d" strokeWidth="2">{vanes.map((d, i) => <path key={i} d={d} />)}</g>
+            <path stroke="#2e2e2d" strokeWidth="2" d={vanes} />
             <circle r="256" fill="url(#w-disc)" />
             <circle r="256" fill="none" stroke="#5f5f5d" strokeWidth="1.5" />
-            <g fill="none" stroke="#5b5b59" strokeWidth="5" strokeLinecap="round">{slots.map((d, i) => <path key={i} d={d} />)}</g>
-            <g fill="#2a2a29">{holes.map((h, i) => <circle key={i} cx={h.c.split(',')[0]} cy={h.c.split(',')[1]} r={h.r} />)}</g>
+            <path fill="none" stroke="#5b5b59" strokeWidth="5" strokeLinecap="round" d={slots} />
+            <path fill="#2a2a29" d={holes} />
             <circle r="150" fill="#4e4e4d" />
             <circle r="150" fill="none" stroke="#3a3a39" strokeWidth="3" />
           </g>

@@ -1,32 +1,28 @@
-import { m, useReducedMotion } from 'motion/react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useReveal } from '../../lib/reveal';
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+export const index = (i: number) => ({ '--i': i }) as CSSProperties;
+
+/** Оранжевая точка в конце крупного заголовка */
+export const Dot = () => <span className="ml-[0.06em] inline-block h-[0.16em] w-[0.16em] rounded-full bg-accent align-baseline" aria-hidden="true" />;
 
 /**
  * Строки крупного заголовка выезжают из-под маски снизу.
- * inView — по прокрутке (один раз), иначе сразу при загрузке.
+ * onLoad — сразу при открытии страницы (чистый CSS, без ожидания скриптов), иначе по прокрутке.
  */
-export function Lines({ lines, delay = 0, stagger = 0.09, inView = false, lineClass = '' }: { lines: ReactNode[]; delay?: number; stagger?: number; inView?: boolean; lineClass?: string }) {
-  const reduce = useReducedMotion();
-  // За появлением следим по маске (внешней строке): спрятанный под ней текст браузер считает невидимым
-  const trigger = inView ? { whileInView: 'show', viewport: { once: true, margin: '0px 0px -12% 0px' } } : { animate: 'show' };
+export function Lines({ lines, onLoad = false }: { lines: readonly ReactNode[]; onLoad?: boolean }) {
+  const ref = useReveal<HTMLSpanElement>();
   return (
-    <>
+    <span ref={onLoad ? undefined : ref} className={`block ${onLoad ? 'lines-load' : 'lines'}`}>
       {lines
         .map((l, i) => (
-          <m.span key={i} className={`block overflow-hidden pb-[0.14em] -mb-[0.14em] ${lineClass}`} initial={reduce ? false : 'hidden'} {...trigger}>
-            <m.span
-              className="block"
-              variants={{ hidden: { y: '108%' }, show: { y: 0 } }}
-              transition={{ duration: 1.15, ease: EASE, delay: delay + i * stagger }}
-            >
-              {l}
-            </m.span>
-          </m.span>
+          <span key={i} className="line-mask" style={index(i)}>
+            <span>{l}</span>
+          </span>
         ))
+        // Пробел между строками: иначе слова склеиваются для поиска и скринридера
         .flatMap((el, i) => (i ? [' ', el] : [el]))}
-    </>
+    </span>
   );
 }
 

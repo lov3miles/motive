@@ -1,37 +1,39 @@
-import { m, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
-import { useRef } from 'react';
+import { useEffect } from 'react';
+import { useOnScreen } from '../hooks/useInView';
 
 const items = ['СТО', 'Кузовной ремонт', 'Покраска', 'Детейлинг', 'Шиномонтаж', 'Автоэлектрика', 'Автомойки'];
 
-const wrap = (min: number, max: number, v: number) => {
-  const r = max - min;
-  return ((((v - min) % r) + r) % r) + min;
-};
-
-/** Бегущая строка с нишами: ускоряется и меняет направление вслед за прокруткой */
+/** Бегущая строка с нишами: крутит CSS, прокрутка страницы её подгоняет. Вне экрана стоит */
 export function Marquee() {
-  const reduce = useReducedMotion();
-  const base = useMotionValue(0);
-  const { scrollY } = useScroll();
-  const vel = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
-  const factor = useTransform(vel, [0, 1000], [0, 4], { clamp: false });
-  const x = useTransform(base, (v) => `${wrap(-50, 0, v)}%`);
-  const dir = useRef(-1);
-  const box = useRef<HTMLDivElement>(null);
-  const visible = useInView(box);
+  const [box, on] = useOnScreen<HTMLDivElement>();
 
-  useAnimationFrame((_, delta) => {
-    if (reduce || !visible) return;
-    let move = dir.current * 1.6 * (delta / 1000);
-    const f = factor.get();
-    if (f < 0) dir.current = 1;
-    else if (f > 0) dir.current = -1;
-    move += dir.current * Math.abs(move) * Math.abs(f);
-    base.set(base.get() + move);
-  });
+  useEffect(() => {
+    const run = box.current?.querySelector('.marquee-track')?.getAnimations?.()[0];
+    if (!on || !run) return;
+    let rate = 1, raf = 0, y = scrollY, at = performance.now();
+    const calm = () => {
+      rate += (1 - rate) * 0.06;
+      run.updatePlaybackRate(rate < 1.02 ? 1 : rate);
+      raf = rate < 1.02 ? 0 : requestAnimationFrame(calm);
+    };
+    const push = () => {
+      const now = performance.now();
+      const v = Math.abs(scrollY - y) / Math.max(16, now - at);
+      y = scrollY;
+      at = now;
+      rate = Math.max(rate, Math.min(6, 1 + v * 2));
+      if (!raf) raf = requestAnimationFrame(calm);
+    };
+    window.addEventListener('scroll', push, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', push);
+      cancelAnimationFrame(raf);
+      run.updatePlaybackRate(1);
+    };
+  }, [box, on]);
 
-  const row = (
-    <span className="flex shrink-0 items-center">
+  const row = (key: number) => (
+    <span key={key} className="flex shrink-0 items-center">
       {items.map((t) => (
         <span key={t} className="flex items-center">
           <span className="px-[0.45em]">{t}</span>
@@ -42,14 +44,11 @@ export function Marquee() {
   );
 
   return (
-    <div ref={box} data-theme="dark" className="overflow-hidden border-y border-ink bg-ink py-4 text-white md:py-5">
+    <div ref={box} data-theme="dark" data-play={on || undefined} className="overflow-hidden border-y border-ink bg-ink py-4 text-white md:py-5">
       <p className="sr-only">Работаем с: {items.join(', ')}</p>
-      <m.div className="marquee-track t-hero text-[clamp(28px,4vw,60px)] !leading-none" style={{ x }} aria-hidden="true">
-        {row}
-        {row}
-        {row}
-        {row}
-      </m.div>
+      <div className="marquee-track t-hero text-[clamp(28px,4vw,60px)] !leading-none" aria-hidden="true">
+        {[0, 1, 2, 3].map(row)}
+      </div>
     </div>
   );
 }

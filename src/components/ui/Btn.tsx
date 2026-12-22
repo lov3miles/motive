@@ -1,23 +1,22 @@
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from './Icons';
 
-type Common = { children: string; variant?: 'dark' | 'accent' | 'line' | 'line-light' | 'light'; icon?: 'right' | 'out' | ReactNode; className?: string };
+type Common = { children: string; variant?: 'dark' | 'accent' | 'line'; icon?: 'right' | 'out' | ReactNode; className?: string };
 
 function Inner({ children, icon }: { children: string; icon?: Common['icon'] }) {
   return (
     <>
-      <span className="btn-roll">
+      <span className="btn-roll" data-label={children}>
         <span>{children}</span>
-        <span aria-hidden="true">{children}</span>
       </span>
       {icon === 'right' ? <ArrowRight /> : icon === 'out' ? <ArrowUpRight /> : icon}
     </>
   );
 }
 
-export function BtnLink({ href, external, ...p }: Common & { href: string; external?: boolean }) {
+export function BtnLink({ href, external, onClick, ...p }: Common & { href: string; external?: boolean; onClick?: MouseEventHandler }) {
   return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
+    <a href={href} onClick={onClick} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`btn btn-${p.variant ?? 'dark'} ${p.className ?? ''}`}>
       <Inner icon={p.icon}>{p.children}</Inner>
     </a>
   );

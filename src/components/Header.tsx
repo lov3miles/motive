@@ -1,26 +1,31 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { contacts } from '@brand/site';
 import { Logo } from './ui/Logo';
+import { index } from './ui/Lines';
 import { tgLink } from '../lib/links';
 
-const homeNav = [
+type NavItem = { href: string; label: string; short?: string; cta?: boolean };
+
+const homeNav: NavItem[] = [
   { href: '#works', label: 'Работы' },
   { href: '#services', label: 'Что делаем' },
   { href: '#prices', label: 'Цены' },
-  { href: '#contact', label: 'Обсудить проект', cta: true },
+  { href: '#contact', label: 'Обсудить проект', short: 'Заявка', cta: true },
 ];
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+/** Меню страницы: на странице услуги «Что делаем» ведёт к своему блоку, на служебных всё ведёт на главную */
+const navFor = (kind: PageKind) =>
+  homeNav.map((n) => ({ ...n, href: kind === 'plain' ? `/${n.href}` : kind === 'service' && n.href === '#services' ? '#what' : n.href }));
+
+export type PageKind = 'home' | 'service' | 'plain';
 
 /** Шапка в духе сетки: логотип + пункты-колонки с кружком и линией. Над тёмными секциями — светлая. */
-export function Header({ home }: { home?: string } = {}) {
-  // На отдельной странице логотип ведёт на главную, а «Что делаем» — к своему блоку
-  const nav = home ? homeNav.map((n) => (n.href === '#services' ? { ...n, href: '#what' } : n)) : homeNav;
+export function Header({ kind }: { kind: PageKind }) {
+  const nav = navFor(kind);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [solid, setSolid] = useState(false);
-  const reduce = useReducedMotion();
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const f = () => {
@@ -45,9 +50,13 @@ export function Header({ home }: { home?: string } = {}) {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
     // Всё под меню недоступно с клавиатуры, пока оно открыто
-    const behind = [...document.querySelectorAll<HTMLElement>('main, #contact, [data-mobilebar]')];
-    behind.forEach((el) => el.setAttribute('inert', ''));
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const behind = [...document.querySelectorAll<HTMLElement>('main, footer, [data-mobilebar], [data-consent]')].filter((el) => !el.inert);
+    behind.forEach((el) => (el.inert = true));
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
     // Меню только для узких экранов: при повороте или растягивании окна закрываем его
     const mq = matchMedia('(min-width: 768px)');
     const wide = () => mq.matches && setOpen(false);
@@ -55,7 +64,7 @@ export function Header({ home }: { home?: string } = {}) {
     mq.addEventListener('change', wide);
     return () => {
       document.documentElement.style.overflow = '';
-      behind.forEach((el) => el.removeAttribute('inert'));
+      behind.forEach((el) => (el.inert = false));
       window.removeEventListener('keydown', k);
       mq.removeEventListener('change', wide);
     };
@@ -65,9 +74,14 @@ export function Header({ home }: { home?: string } = {}) {
   const bg = open ? 'bg-ink' : solid ? (dark ? 'bg-ink/80 backdrop-blur-md' : 'bg-bg/80 backdrop-blur-md') : 'bg-transparent';
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bg} ${ink}`}>
+    <header data-ring={dark || open ? 'light' : undefined} className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bg} ${ink}`}>
       <div className="wrap grid h-[var(--header-h)] grid-cols-12 items-center gap-x-[var(--gutter)]">
-        <a href={home ?? '#top'} className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4" aria-label={home ? 'MOTIVE — на главную' : 'MOTIVE — наверх'} onClick={() => setOpen(false)}>
+        <a
+          href={kind === 'home' ? '#top' : '/'}
+          className="col-span-6 inline-flex min-h-[44px] items-center justify-self-start text-[26px] leading-none md:col-span-4"
+          aria-label={kind === 'home' ? 'MOTIVE, наверх' : 'MOTIVE, на главную'}
+          onClick={() => setOpen(false)}
+        >
           <Logo />
         </a>
 
@@ -75,20 +89,24 @@ export function Header({ home }: { home?: string } = {}) {
           {nav.map((n, i) => (
             <a key={n.href} href={n.href} className="group relative flex h-full items-center gap-3">
               <span className={`dot transition-colors duration-300 ${n.cta ? 'border-accent bg-accent' : 'group-hover:border-accent group-hover:bg-accent'}`} aria-hidden="true" />
-              <span className="label whitespace-nowrap">{n.cta ? <><span className="lg:hidden">Заявка</span><span className="hidden lg:inline">{n.label}</span></> : n.label}</span>
-              <m.span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-[10px] h-px origin-left bg-current opacity-30"
-                initial={reduce ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.2, ease: EASE, delay: 0.2 + i * 0.08 }}
-              />
+              <span className="label whitespace-nowrap">
+                {n.short ? (
+                  <>
+                    <span className="lg:hidden">{n.short}</span>
+                    <span className="hidden lg:inline">{n.label}</span>
+                  </>
+                ) : (
+                  n.label
+                )}
+              </span>
+              <span aria-hidden="true" className="draw-x absolute inset-x-0 bottom-[10px] h-px bg-current opacity-30" style={{ animationDelay: `${200 + i * 80}ms` }} />
               <span aria-hidden="true" className="absolute inset-x-0 bottom-[10px] h-px origin-left scale-x-0 bg-current transition-transform duration-500 ease-[var(--ease-expo)] group-hover:scale-x-100" />
             </a>
           ))}
         </nav>
 
         <button
+          ref={toggle}
           type="button"
           className="col-span-6 flex h-11 items-center justify-end gap-3 justify-self-end md:hidden"
           aria-expanded={open}
@@ -103,38 +121,19 @@ export function Header({ home }: { home?: string } = {}) {
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <m.div
-            id="mobile-menu"
-            className="fixed inset-x-0 bottom-0 top-[var(--header-h)] flex flex-col bg-ink px-[var(--gutter)] pb-[max(24px,env(safe-area-inset-bottom))] text-white md:hidden"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.6, ease: EASE }}
-          >
-            <nav aria-label="Меню" className="mt-6 flex flex-col">
-              {nav.map((n, i) => (
-                <m.a
-                  key={n.href}
-                  href={n.href}
-                  onClick={() => setOpen(false)}
-                  className="t-hero flex items-center justify-between border-b border-white/15 py-4 !text-[40px] !leading-none"
-                  initial={{ y: 40, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.7, ease: EASE, delay: 0.15 + i * 0.06 }}
-                >
-                  {n.label.replace('Обсудить проект', 'Заявка')}
-                  <span className={`dot !h-3 !w-3 ${n.cta ? 'border-accent bg-accent' : ''}`} aria-hidden="true" />
-                </m.a>
-              ))}
-            </nav>
-            <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn-accent mt-auto w-full">
-              Написать в Telegram
+      <div id="mobile-menu" inert={!open} data-open={open || undefined} className="menu on-dark md:hidden">
+        <nav aria-label="Меню" className="mt-2 flex flex-col">
+          {nav.map((n, i) => (
+            <a key={n.href} href={n.href} onClick={() => setOpen(false)} style={index(i)} className="menu-item t-hero flex items-center justify-between border-b border-white/15 py-4 text-[clamp(28px,10vw,40px)] !leading-none">
+              {n.short ?? n.label}
+              <span className={`dot !h-3 !w-3 ${n.cta ? 'border-accent bg-accent' : ''}`} aria-hidden="true" />
             </a>
-          </m.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </nav>
+        <a href={tgLink(contacts.telegram)} target="_blank" rel="noopener noreferrer" className="btn btn-accent mt-auto w-full shrink-0">
+          Написать в Telegram
+        </a>
+      </div>
     </header>
   );
 }

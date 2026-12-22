@@ -1,17 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { m } from "motion/react";
 import { ArrowUpRight, Close, Monitor, Smartphone } from './ui/Icons';
+import { PhoneShell } from './ui/Devices';
+import { typo } from '../lib/typo';
 
 type Mode = 'desktop' | 'mobile';
 
-const DESKTOP = { w: 1440, h: 900 };
-const MOBILE = { w: 390, h: 830 };
-/** Рамка iPhone 14 Pro из devices.css: 428×868, экран 390×830 */
-const PHONE = { w: 428, h: 868 };
+/** size — ширина и высота самого сайта, outer — вместе с рамкой телефона из devices.css */
+const VIEW = {
+  desktop: { w: 1440, h: 900, outer: { w: 1440, h: 900 }, pad: 0 },
+  mobile: { w: 390, h: 830, outer: { w: 428, h: 868 }, pad: 24 },
+} as const;
 
 /**
- * Живой просмотр сайта внутри портфолио.
+ * Живой просмотр сайта внутри портфолио: обычный <dialog>, поэтому фокус, Esc и недоступный фон делает сам браузер.
  * Сайт грузится в iframe только при открытии окна. Компьютер — 1440 px, телефон — 390 px, масштаб под экран.
  */
 export function PreviewModal({ url, title, note, onClose }: { url: string; title: string; note?: string; onClose: () => void }) {
@@ -19,40 +20,15 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
   const [loaded, setLoaded] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const stage = useRef<HTMLDivElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
-  // Блокируем прокрутку страницы, Esc закрывает, фокус остаётся внутри окна
   useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    const root = document.getElementById('root');
+    if (!dialog.current?.open) dialog.current?.showModal();
     document.documentElement.style.overflow = 'hidden';
-    // Страница под окном недоступна с клавиатуры, в том числе когда фокус выходит из iframe
-    root?.setAttribute('inert', '');
-    closeBtn.current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'Tab' && dialog.current) {
-        const f = dialog.current.querySelectorAll<HTMLElement>('button, a[href], iframe');
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', key);
     return () => {
-      window.removeEventListener('keydown', key);
       document.documentElement.style.overflow = '';
-      root?.removeAttribute('inert');
-      prev?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   useLayoutEffect(() => {
     const el = stage.current;
@@ -62,72 +38,67 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
     return () => ro.disconnect();
   }, []);
 
-  const size = mode === 'desktop' ? DESKTOP : MOBILE;
-  const outer = mode === 'mobile' ? PHONE : DESKTOP;
-  const pad = mode === 'mobile' ? 24 : 0;
-  const scale = box.w ? Math.min((box.w - pad) / outer.w, (box.h - pad) / outer.h, 1) : 0;
+  const v = VIEW[mode];
+  const scale = box.w ? Math.min((box.w - v.pad) / v.outer.w, (box.h - v.pad) / v.outer.h, 1) : 0;
+  const pick = (next: Mode) => () => {
+    if (next === mode) return;
+    setLoaded(false);
+    setMode(next);
+  };
+  const close = () => dialog.current?.close();
 
   const frame = (
     <iframe
       key={mode}
       src={url}
       title={`Сайт ${title}`}
-      width={size.w}
-      height={size.h}
+      width={v.w}
+      height={v.h}
       onLoad={() => setLoaded(true)}
       className="block border-0 bg-white"
-      style={{ width: size.w, height: size.h }}
-      loading="eager"
-      referrerPolicy="no-referrer-when-downgrade"
+      style={{ width: v.w, height: v.h }}
+      // Встроенный сайт не может увести эту страницу на другой адрес
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      referrerPolicy="strict-origin-when-cross-origin"
     />
   );
 
-  return createPortal(
-    <m.div
-      className="fixed inset-0 z-[60] flex flex-col bg-[#0f0f0f]/80 backdrop-blur-sm"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`Сайт ${title}`}
+      onClose={onClose}
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+      className="preview"
     >
-      <m.div
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Сайт ${title}`}
-        className="m-2 flex flex-1 flex-col overflow-hidden rounded-[18px] bg-bg sm:m-4 lg:m-6"
-        initial={{ opacity: 0, y: 24, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2.5 sm:px-5">
+      <div className="flex h-full flex-col overflow-hidden rounded-[18px] bg-bg text-ink">
+        <div className="flex items-center gap-x-3 border-b border-line px-3 py-2.5 sm:gap-x-4 sm:px-5">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[15px] font-[680] tracking-[-0.02em]">{title}</div>
-            {note && <div className="hidden truncate text-[13px] text-muted md:block">{note}</div>}
+            <p className="truncate text-[15px] font-[680] tracking-[-0.02em]">{title}</p>
+            {note && <p className="hidden text-[13px] leading-snug text-muted lg:block">{typo(note)}</p>}
           </div>
           <div className="seg" role="group" aria-label="Вид">
-            <button type="button" aria-pressed={mode === 'desktop'} onClick={() => { if (mode !== 'desktop') { setLoaded(false); setMode('desktop'); } }} className="inline-flex items-center gap-2">
-              <Monitor className="ico !h-4 !w-4" />
-              <span className="hidden sm:inline">Компьютер</span>
-              <span className="sr-only sm:hidden">Компьютер</span>
-            </button>
-            <button type="button" aria-pressed={mode === 'mobile'} onClick={() => { if (mode !== 'mobile') { setLoaded(false); setMode('mobile'); } }} className="inline-flex items-center gap-2">
-              <Smartphone className="ico !h-4 !w-4" />
-              <span className="hidden sm:inline">Телефон</span>
-              <span className="sr-only sm:hidden">Телефон</span>
-            </button>
+            {(
+              [
+                ['desktop', 'Компьютер', Monitor],
+                ['mobile', 'Телефон', Smartphone],
+              ] as const
+            ).map(([m, label, Icon]) => (
+              <button key={m} type="button" aria-label={label} aria-pressed={mode === m} onClick={pick(m)} className="inline-flex items-center gap-2">
+                <Icon className="ico !h-4 !w-4" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
           </div>
-          <a href={url} target="_blank" rel="noopener" className="btn btn-line !min-h-[42px] !px-3 sm:!px-4 !text-[14px]" aria-label="Открыть в новой вкладке">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-line !min-h-[44px] !px-3 !text-[14px] sm:!px-4" aria-label="Открыть в новой вкладке">
             <span className="hidden sm:inline">В новой вкладке</span>
             <ArrowUpRight />
           </a>
-          <button ref={closeBtn} type="button" onClick={onClose} className="btn btn-dark !min-h-[42px] !w-[42px] !px-0" aria-label="Закрыть">
+          <button type="button" autoFocus onClick={close} className="btn btn-dark !min-h-[44px] !w-[44px] !px-0" aria-label="Закрыть">
             <Close />
           </button>
         </div>
-        {note && <p className="border-b border-line px-3 py-2 text-[12.5px] leading-snug text-muted md:hidden">{note}</p>}
+        {note && <p className="border-b border-line px-3 py-2 text-[13px] leading-snug text-muted sm:px-5 lg:hidden [@media(max-height:480px)]:hidden">{typo(note)}</p>}
 
         <div ref={stage} className="relative flex-1 overflow-hidden bg-[#e7e7e4]">
           {!loaded && (
@@ -139,29 +110,12 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
             </div>
           )}
           {scale > 0 && (
-            <div
-              className="absolute left-1/2 top-1/2"
-              style={{ width: outer.w, height: outer.h, transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center' }}
-            >
-              {mode === 'mobile' ? (
-                <div className="device device-iphone-14-pro device-black">
-                  <div className="device-frame">
-                    <div className="device-screen overflow-hidden bg-white">{frame}</div>
-                  </div>
-                  <div className="device-stripe" />
-                  <div className="device-header" />
-                  <div className="device-sensors" />
-                  <div className="device-btns" />
-                  <div className="device-power" />
-                </div>
-              ) : (
-                <div className="h-full overflow-hidden bg-white">{frame}</div>
-              )}
+            <div className="absolute left-1/2 top-1/2" style={{ width: v.outer.w, height: v.outer.h, transform: `translate(-50%, -50%) scale(${scale})` }}>
+              {mode === 'mobile' ? <PhoneShell>{frame}</PhoneShell> : <div className="h-full overflow-hidden bg-white">{frame}</div>}
             </div>
           )}
         </div>
-      </m.div>
-    </m.div>,
-    document.body,
+      </div>
+    </dialog>
   );
 }

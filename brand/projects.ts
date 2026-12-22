@@ -38,7 +38,7 @@ export const projects: Project[] = [
     url: 'https://formbrix.ru',
     previewUrl: 'https://lov3miles.github.io/bodyshop/',
     previewNote:
-      'Это демо-копия сайта FORMBRIX: можно записаться и всё нажать, заявки уходят в тестового бота, а не в настоящий цех.',
+      'Демо на основе сайта FORMBRIX: название, цены и фото условные. Заявки уходят в тестового бота, а не в настоящий цех. Имя и телефон можно вписать вымышленные.',
     bot: 'kuzovnoy_tseh_demo_bot',
     feed: 'formbrix-long',
     feedMobile: 'formbrix-m-long',
