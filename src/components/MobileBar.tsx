@@ -19,10 +19,10 @@ export function MobileBar({ label = 'Обсудить проект', interest }:
   }, []);
 
   return (
-    <div data-mobilebar inert={!show} className={`bar sm:hidden ${show ? 'bar-on' : ''}`}>
+    <aside aria-label="Быстрая заявка" data-mobilebar inert={!show} className={`bar sm:hidden ${show ? 'bar-on' : ''}`}>
       <BtnLink href="#contact" variant="accent" icon="right" onClick={interest ? toLead(interest) : undefined} className="w-full shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)]">
         {label}
       </BtnLink>
-    </div>
+    </aside>
   );
 }

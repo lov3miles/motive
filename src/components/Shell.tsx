@@ -8,7 +8,7 @@ import { MobileBar } from './MobileBar';
 export function Shell({ kind, path, bar, children }: { kind: PageKind; path?: string; bar?: { label?: string; interest?: string }; children: ReactNode }) {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
+      <a href="#main" data-skip className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
         Перейти к содержанию
       </a>
       <Header kind={kind} />

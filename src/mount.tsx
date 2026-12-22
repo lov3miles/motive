@@ -22,6 +22,9 @@ export function mount(page: ReactNode) {
   restoreMotion();
   if (ready) hydrateRoot(root, app);
   else createRoot(root).render(app);
+  const smooth = () => setTimeout(() => (document.documentElement.dataset.smooth = ''), 100);
+  if (document.readyState === 'complete') smooth();
+  else window.addEventListener('load', smooth, { once: true });
   trackContactLinks();
   startMetrika();
 }

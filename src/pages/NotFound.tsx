@@ -6,7 +6,7 @@ import { Dot, Kicker, Lines } from '../components/ui/Lines';
 export default function NotFound() {
   return (
     <Shell kind="plain">
-      <section className="wrap flex min-h-[80svh] flex-col justify-center pb-20 pt-32">
+      <section className="wrap flex min-h-[100svh] flex-col justify-center pb-20 pt-32">
         <Kicker n="404">Ошибка в адресе</Kicker>
         <h1 className="t-hero t-first mt-6">
           <Lines onLoad lines={['Такой', <>страницы нет<Dot /></>]} />

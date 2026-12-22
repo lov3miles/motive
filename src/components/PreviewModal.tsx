@@ -21,9 +21,11 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
   const [box, setBox] = useState({ w: 0, h: 0 });
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
+    closeBtn.current?.focus();
     document.documentElement.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = '';
@@ -94,7 +96,7 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
             <span className="hidden sm:inline">В новой вкладке</span>
             <ArrowUpRight />
           </a>
-          <button type="button" autoFocus onClick={close} className="btn btn-dark !min-h-[44px] !w-[44px] !px-0" aria-label="Закрыть">
+          <button ref={closeBtn} type="button" onClick={close} className="btn btn-dark !min-h-[44px] !w-[44px] !px-0" aria-label="Закрыть">
             <Close />
           </button>
         </div>

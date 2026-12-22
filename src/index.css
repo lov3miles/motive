@@ -35,13 +35,13 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
   scroll-padding-top: var(--header-h);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+/* Плавная прокрутка только для нажатий на странице. По ссылке вида /#prices страница сразу открывается на месте */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smooth] { scroll-behavior: smooth; }
 }
 
 body {

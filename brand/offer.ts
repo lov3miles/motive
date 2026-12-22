@@ -72,7 +72,6 @@ export const plans = [
   },
 ] as const;
 
-
 /** Самая низкая цена — её показывают первый экран, SEO и картинка-превью */
 export const minPrice = Math.min(...plans.map((p) => p.price));
 
