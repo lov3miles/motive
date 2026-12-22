@@ -34,6 +34,7 @@ npm test           # проверка формы, типографики и со
 | `<head>`, Schema.org, sitemap, robots | `scripts/seo.ts` |
 | Цвета, типографика, кнопки, анимации | `src/index.css` |
 | Насколько бледное колесо на первом экране | `--wheel-strength` в `src/index.css` (компьютер и телефон отдельно) |
+| Насколько густой дым внизу, у шины | `--smoke-strength` там же |
 | Само колесо, дым, искры | `src/components/hero/`, картинка колеса собирается в `scripts/wheel/` |
 | Какие куски шрифта грузятся | `src/fonts.css` |
 

@@ -82,8 +82,8 @@ void main() {
   // мелкие завитки сдвинуты крупными: рвутся и закручиваются, а не едут рисунком
   vec4 b = texture(uN, p * 2.17 + (a.xyz - 0.5) * 0.30 + vec3(0.0, 0.0, uTime * 0.03));
   float n = a.a * 0.70 + b.a * 0.30;
-  float d = body * 1.1 + (n - 0.5) * mix(1.6, 2.2, wear) - mix(0.30, 0.64, wear);
-  float dens = smoothstep(0.0, mix(0.62, 1.05, wear), d) * smoothstep(0.0, 0.42, body);
+  float d = body * 1.1 + (n - 0.5) * mix(1.6, 2.2, wear) - mix(0.30, 0.46, wear);
+  float dens = smoothstep(0.0, mix(0.62, 0.80, wear), d) * smoothstep(0.0, 0.42, body);
   if (dens < 0.004) discard;
 
   // наклон поверхности клуба: шар + рельеф шума, повёрнутый обратно на экран
@@ -97,7 +97,7 @@ void main() {
   float fold = smoothstep(0.15, 0.75, n);
   float l = lit * 0.74 + side * 0.40 + fold * 0.30 - 0.36;
   l = smoothstep(0.0, 0.95, l);
-  vec3 lo = mix(vec3(0.42, 0.42, 0.432), vec3(0.44, 0.44, 0.452), wear);
+  vec3 lo = mix(vec3(0.42, 0.42, 0.432), vec3(0.38, 0.38, 0.392), wear);
   vec3 col = mix(lo, vec3(0.985, 0.984, 0.98), l);
 
   // отсвет искр и жара
@@ -109,9 +109,9 @@ void main() {
   // за шиной дыма не видно; у самого пятна контакта клубы выходят и перед ней
   float inside = smoothstep(1.0, -3.0, length(vPx - uWheel.xy) - uWheel.z);
   float over = vC.z * 0.4 * smoothstep(0.10, 0.0, length((vPx - uHot.xy) * vec2(0.4, 1.0)) / uWheel.z) * smoothstep(0.07, -0.07, (vPx.x - uHot.x) / uWheel.z);
-  // Дым не темнее колеса; у раскалённой резины он остаётся живым.
-  // Дальний конец прозрачен и сам по себе: если бледнить его наравне, подъём и завиток у шапки пропадают
-  float al = dens * vB.z * mix(uFade, min(1.0, uFade * 1.9), clamp(glow * 1.6 + smoothstep(0.35, 0.8, wear), 0.0, 1.0)) * mix(1.0, over, inside) * mix(0.16, 1.0, guardAt(vPx));
+  // Внизу дым не темнее колеса; у раскалённой резины и дальше по петле — в полную силу:
+  // хвост и так рвётся на пряди, если бледнить и его, подъём слева и завиток у шапки пропадают
+  float al = dens * vB.z * mix(uFade, 1.0, clamp(glow * 1.6 + smoothstep(0.25, 0.6, wear), 0.0, 1.0)) * mix(1.0, over, inside) * mix(0.17, 1.0, guardAt(vPx));
   outColor = vec4(col * al, al);
 }`;
 
@@ -308,7 +308,7 @@ export async function createSmoke(cv: HTMLCanvasElement): Promise<Smoke | null> 
           y = Math.min(y, L.floor - r * 0.62 + p.s * p.s * 6000);
           dir = Math.atan2(dy, dx);
           wear = smooth(0.02, 0.8, p.s) * 0.92 + 0.04;
-          al = smooth(0, 0.012, p.s) * (1 - smooth(p.end * 0.78, p.end, p.s)) * (0.80 - 0.26 * grow);
+          al = smooth(0, 0.012, p.s) * (1 - smooth(p.end * 0.78, p.end, p.s)) * (0.80 - 0.10 * grow);
           // свет сверху: клубы на светлой стороне шлейфа ярче
           off = ((nx * drift * -0.38 + ny * drift * -0.92) / wid) * 1.1;
           long = 1.1 + 0.45 * p.s;
@@ -325,7 +325,7 @@ export async function createSmoke(cv: HTMLCanvasElement): Promise<Smoke | null> 
       gl.uniform2f(u('uRes'), L.w, L.h);
       gl.uniform1f(u('uTime'), time);
       gl.uniform1f(u('uHeat'), heat);
-      gl.uniform1f(u('uFade'), Math.min(1, L.strength * 1.12));
+      gl.uniform1f(u('uFade'), L.strength);
       gl.uniform3f(u('uWheel'), ...wheel);
       gl.uniform3f(u('uHot'), hot[0], hot[1], wheel[2] * 0.42);
       setGuards(gl, u, L.guards);

@@ -79,7 +79,7 @@ export function startFx({ root, smoke: smokeCv, sparks: sparksCv }: Stage): () =
     headH = (document.querySelector('header')?.offsetHeight ?? 0) * 0.72;
     headGuard();
     guards.n = els.length + 1;
-    guards.soft = mobile ? Math.min(110, Math.max(44, w * 0.115)) : 90;
+    guards.soft = mobile ? Math.min(90, Math.max(40, w * 0.1)) : 70;
 
     const b = wheelEl.getBoundingClientRect();
     const half = b.width / 2, wx = b.left - r.left + half, wy = b.top - r.top + half, R = half * 0.981;
@@ -89,14 +89,16 @@ export function startFx({ root, smoke: smokeCv, sparks: sparksCv }: Stage): () =
     const k = [w, h, wx, wy, half, low, devicePixelRatio, ...guards.rects.subarray(0, headAt)].map(Math.round).join();
     if (k === key) return;
     key = k;
-    // сила колеса — одна на всё, см. index.css
-    const strength = parseFloat(getComputedStyle(root).getPropertyValue('--wheel-strength')) || 0.5;
+    // сила колеса и дыма — в index.css
+    const css = getComputedStyle(root);
+    const strength = parseFloat(css.getPropertyValue('--wheel-strength')) || 0.5;
+    const smokeStrength = parseFloat(css.getPropertyValue('--smoke-strength')) || 0.7;
     wheel?.layout({ size: b.width, midX: wx, midY: wy, heroW: w, heroH: h, mobile, strength, scale: low ? 0.7 : 1 });
     sparks.layout({ w, h, x: kx, y: ky, unit: mobile ? 0.62 : Math.min(1.25, R / 420), mobile });
     const H = Math.min(h, w * 0.9);
     const w0 = H * (mobile ? 0.05 : 0.055);
     smoke?.layout({
-      ...buildPath(kx + R * 0.02, ky - w0 * 0.55), w, h, mobile, scale, strength, guards, w0, w1: H * (mobile ? 0.15 : 0.165), wheel: [wx, wy, R], hot: [kx - R * 0.02, ky - R * 0.02], floor: ky + R * 0.02,
+      ...buildPath(kx + R * 0.02, ky - w0 * 0.55), w, h, mobile, scale, strength: smokeStrength, guards, w0, w1: H * (mobile ? 0.15 : 0.165), wheel: [wx, wy, R], hot: [kx - R * 0.02, ky - R * 0.02], floor: ky + R * 0.02,
     });
   };
 
