@@ -137,8 +137,8 @@ export function Contact({ n }: { n: string }) {
               maxLength={80}
               aria-invalid={!!error}
               aria-describedby={error ? 'lead-err lead-hint' : 'lead-interest lead-hint'}
-              // ym-disable-keys: Вебвизор не записывает, что здесь печатают
-              className="ym-disable-keys min-w-0 flex-1 rounded-none border-b-2 border-white/40 bg-transparent py-2 text-[clamp(22px,3.4vw,52px)] font-[650] leading-[1.15] tracking-[-0.02em] text-white transition-colors placeholder:text-white/45 focus:border-white focus-visible:!outline-none aria-invalid:border-[#ff8a5c] md:border-0"
+              // Вебвизор не записывает ни нажатия клавиш, ни содержимое поля
+              className="ym-disable-keys ym-hide-content min-w-0 flex-1 rounded-none border-b-2 border-white/40 bg-transparent py-2 text-[clamp(22px,3.4vw,52px)] font-[650] leading-[1.15] tracking-[-0.02em] text-white transition-colors placeholder:text-white/45 focus:border-white focus-visible:!outline-none aria-invalid:border-[#ff8a5c] md:border-0"
             />
             <Btn type="submit" variant="accent" disabled={busy} className="w-full shrink-0 md:w-auto" icon={link ? <TelegramLogo className="ico !h-5 !w-5" /> : 'right'}>
               {link ? 'Написать в Telegram' : busy ? 'Отправляем…' : 'Отправить'}

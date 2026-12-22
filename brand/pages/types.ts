@@ -1,3 +1,4 @@
+import type { PlanId } from '../offer.ts';
 /** Из чего состоит отдельная страница услуги */
 export type Item = { title: string; line: string; href?: string };
 
@@ -25,5 +26,7 @@ export type ServicePage = {
   worksFirst?: boolean;
   /** Показать пример «клиент записался — заявка у вас» */
   leadDemo?: boolean;
+  /** Какой тариф выделить, если не «Запись» */
+  plan?: PlanId;
   faq: readonly { q: string; a: string }[];
 };

@@ -50,7 +50,7 @@ export function Header({ kind }: { kind: PageKind }) {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
     // Всё под меню недоступно с клавиатуры, пока оно открыто
-    const behind = [...document.querySelectorAll<HTMLElement>('[data-skip], main, footer, [data-mobilebar], [data-consent]')].filter((el) => !el.inert);
+    const behind = [...document.querySelectorAll<HTMLElement>('[data-skip], main, footer, [data-mobilebar], [data-consent-host]')].filter((el) => !el.inert);
     behind.forEach((el) => (el.inert = true));
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;

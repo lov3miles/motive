@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cardsPrice, minPrice, plans, rubText as rub } from '@brand/offer';
+import { cardsPrice, minPrice, plans, rubText as rub, type PlanId } from '@brand/offer';
 import type { ServicePage } from '@brand/pages/types';
 import { Kicker, Lines } from './ui/Lines';
 import { BtnLink } from './ui/Btn';
@@ -45,9 +45,9 @@ const side = 'ulink t-sm inline-flex min-h-[44px] items-center gap-2 text-ink-2 
 
 /**
  * Три тарифа колонками, без карточек: только тонкие линии, как в референсе.
- * Средний выделен чёрной полосой сверху и оранжевой кнопкой.
+ * Один выделен чёрной полосой сверху и оранжевой кнопкой: обычно «Запись», на странице ботов «Под ключ».
  */
-export function Pricing({ n }: { n: string }) {
+export function Pricing({ n, highlight = 'zapis' }: { n: string; highlight?: PlanId }) {
   return (
     <Frame
       n={n}
@@ -62,14 +62,14 @@ export function Pricing({ n }: { n: string }) {
             aria-labelledby={`plan-${p.id}`}
             className={`relative grid content-start gap-x-[var(--gutter)] pb-10 pt-8 md:grid-cols-2 lg:flex lg:flex-col lg:px-[var(--gutter)] lg:pb-4 lg:first:pl-0 lg:last:pr-0 ${i ? 'border-t border-line lg:border-l lg:border-t-0' : ''}`}
           >
-            {p.featured && <span aria-hidden="true" className="absolute inset-x-0 -top-px h-[6px] bg-ink lg:inset-x-[var(--gutter)]" />}
+            {p.id === highlight && <span aria-hidden="true" className={`absolute inset-x-0 -top-px h-[6px] bg-ink ${i ? 'lg:left-[var(--gutter)]' : ''} ${i < plans.length - 1 ? 'lg:right-[var(--gutter)]' : ''}`} />}
             <div>
               <div className="flex items-center justify-between gap-3">
                 <h3 id={`plan-${p.id}`} className="mono flex items-center gap-3 text-ink">
-                  <span className={`dot ${p.featured ? 'border-accent bg-accent' : ''}`} aria-hidden="true" />
+                  <span className={`dot ${p.id === highlight ? 'border-accent bg-accent' : ''}`} aria-hidden="true" />
                   {p.name}
                 </h3>
-                {p.featured && <span className="mono text-muted">Сайт + бот</span>}
+                {p.id === highlight && <span className="mono text-muted">{highlight === 'zapis' ? 'Сайт + бот' : 'Сайт + два бота'}</span>}
               </div>
               <p className="mt-8 lg:mt-14">
                 <span className="t-sm block text-muted">от</span>
@@ -81,7 +81,7 @@ export function Pricing({ n }: { n: string }) {
               <Includes items={p.includes} />
               <p className="t-sm mt-5 text-muted">{typo(p.note)}</p>
               <div className="mt-auto pt-8">
-                <BtnLink href="#contact" variant={p.featured ? 'accent' : 'line'} icon="right" className="w-full" onClick={toLead(`тариф «${p.name}»`)}>
+                <BtnLink href="#contact" variant={p.id === highlight ? 'accent' : 'line'} icon="right" className="w-full" onClick={toLead(`тариф «${p.name}»`)}>
                   {`Обсудить «${p.acc}»`}
                 </BtnLink>
               </div>

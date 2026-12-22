@@ -475,9 +475,10 @@ function startFx(root: HTMLElement, cg: HTMLCanvasElement, cv: HTMLCanvasElement
     if (gl && !glFrozen && ++slowN > 0) {
       slowSum += dt;
       if (slowN === 30) {
-        if (slowSum / slowN > 0.024) {
-          if (detail === 1) { detail = 0.5; layout(true); } else glFrozen = true;
-        }
+        // Сначала упрощаем дым, останавливаем только ниже ~24 кадров: ровные 30 — это режим экономии заряда, а не слабый телефон
+        const frame = slowSum / slowN;
+        if (detail === 1 && frame > 0.024) { detail = 0.5; layout(true); }
+        else if (detail < 1 && frame > 0.042) glFrozen = true;
         slowSum = 0;
         slowN = 0;
       }

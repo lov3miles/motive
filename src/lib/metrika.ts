@@ -20,14 +20,15 @@ export function getConsent(): Consent {
 
 /** Решение посетителя. «Да» включает счётчик сразу; отказ после согласия — перезагрузкой, чтобы счётчик точно исчез */
 export function setConsent(v: 'yes' | 'no') {
-  const was = getConsent();
+  // Смотрим и на сам счётчик: если хранилище закрыто, прошлое «да» нигде не записано
+  const was = getConsent() === 'yes' || !!w().ym;
   try {
     localStorage.setItem(KEY, v);
   } catch {
     // Хранилище закрыто: решение действует до конца визита
   }
   if (v === 'yes') loadMetrika();
-  else if (was === 'yes') location.reload();
+  else if (was) location.reload();
 }
 
 function loadMetrika() {

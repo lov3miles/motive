@@ -104,10 +104,10 @@ export default function ServicePageView({ P }: { P: Page }) {
     ...(P.worksFirst ? [works] : []),
     (n) => <Channels key="where" P={P} n={n} />,
     (n) => <What key="what" P={P} n={n} />,
-    ...(P.leadDemo ? [(n: string) => <LeadDemo key="how" n={n} cta={P.cta} interest={interest} />] : []),
+    ...(P.leadDemo ? [(n: string) => <LeadDemo key="how" n={n} cta={P.cta} interest={interest} from="из Telegram" />] : []),
     (n) => [<Stripes key="stripes" />, <Steps key="steps" P={P} n={n} />],
     ...(P.worksFirst ? [] : [works]),
-    (n) => (P.offer ? <Offer key="prices" n={n} o={P.offer} cta={P.cta} interest={interest} /> : <Pricing key="prices" n={n} />),
+    (n) => (P.offer ? <Offer key="prices" n={n} o={P.offer} cta={P.cta} interest={interest} /> : <Pricing key="prices" n={n} highlight={P.plan} />),
     (n) => <Faq key="faq" n={n} items={P.faq} />,
     (n) => [<Stripes key="stripes-2" />, <Contact key="contact" n={n} />],
   ];

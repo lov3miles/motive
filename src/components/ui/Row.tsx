@@ -17,7 +17,7 @@ export function Row({ i, title, line, href, more }: { i: number; title: string; 
       <span className="relative col-span-12 max-w-[40ch] md:col-span-4 md:pr-4">
         <span className="t-body block text-ink-2 transition-colors duration-500 group-hover:text-white/80">{typo(line)}</span>
         {href && (
-          <span className="label mt-4 inline-flex items-center gap-2 text-ink transition-colors duration-500 group-hover:text-accent">
+          <span className="label mt-4 inline-flex items-center gap-2 whitespace-nowrap text-ink transition-colors duration-500 group-hover:text-accent">
             <span className="dot border-accent bg-accent" aria-hidden="true" />
             {more ?? 'Подробнее'}
             <ArrowRight className="ico !h-4 !w-4 transition-transform duration-500 group-hover:translate-x-1" />

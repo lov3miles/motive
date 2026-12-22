@@ -16,7 +16,8 @@ export function Faq({ n, items }: { n: string; items: readonly { q: string; a: s
           {items.map((f) => (
             <details key={f.q} className="group border-b border-line">
               <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-[clamp(19px,1.6vw,24px)] font-[680] leading-[1.25] tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
-                {typo(f.q)}
+                {/* Один элемент: иначе неразрывное слово внутри вопроса становится отдельной колонкой */}
+                <span className="min-w-0">{typo(f.q)}</span>
                 <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-current text-[20px] leading-none transition-transform duration-500 ease-[var(--ease-expo)] group-open:rotate-45 group-open:border-accent group-open:bg-accent">+</span>
               </summary>
               <p className="t-body max-w-[60ch] pb-6 text-ink-2">{typo(f.a)}</p>

@@ -48,7 +48,6 @@ export const plans = [
     for: 'Сайт, который показывает сервис и приводит обращения',
     includes: ['Сайт под ваш сервис: услуги, цены, работы', 'Удобно открывать с телефона', 'Настройка под Яндекс и Google', 'Подключение домена и хостинга'],
     note: 'Нужна только страница с прайсом или работами? Обсудим.',
-    featured: false,
   },
   {
     id: 'zapis',
@@ -58,7 +57,6 @@ export const plans = [
     for: 'Сайт с онлайн-записью и заявками в Telegram',
     includes: ['Всё из «Витрины»', 'Онлайн-запись по вашему расписанию', 'Заявки сразу вам в Telegram', 'Подтвердить или перенести прямо в чате'],
     note: 'Нужен только бот, без сайта? Соберём отдельно.',
-    featured: true,
   },
   {
     id: 'pod-klyuch',
@@ -68,11 +66,11 @@ export const plans = [
     for: 'Сайт, два бота, своя база и интерактив под ваш профиль',
     includes: ['Всё из «Записи»', 'Бот для клиентов и напоминания накануне', 'Своя база клиентов и заявок', 'Схема кузова, подбор цвета или калькулятор'],
     note: 'Есть задача сверх списка? Посчитаем отдельно.',
-    featured: false,
   },
 ] as const;
 
 /** Самая низкая цена — её показывают первый экран, SEO и картинка-превью */
 export const minPrice = Math.min(...plans.map((p) => p.price));
 
-export const planPrice = (id: (typeof plans)[number]['id']) => rubText(plans.find((p) => p.id === id)!.price);
+export type PlanId = (typeof plans)[number]['id'];
+export const planPrice = (id: PlanId) => rubText(plans.find((p) => p.id === id)!.price);

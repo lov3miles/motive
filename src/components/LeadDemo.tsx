@@ -27,7 +27,7 @@ function Chips({ legend, items, value, onPick }: { legend: string; items: readon
 }
 
 /** «Клиент записался — заявка у вас»: слева запись глазами клиента, справа то, что приходит владельцу в Telegram */
-export function LeadDemo({ n, cta = 'Обсудить запись', interest = 'онлайн-запись' }: { n: string; cta?: string; interest?: string }) {
+export function LeadDemo({ n, cta = 'Обсудить запись', interest = 'онлайн-запись', from = 'с сайта' }: { n: string; cta?: string; interest?: string; from?: string }) {
   const [service, setService] = useState<string>(services[1]);
   const [slot, setSlot] = useState<string>(slots[1]);
   const [r, setR] = useState<Request>({ no: FIRST, service: services[1], slot: slots[1], ok: false });
@@ -72,6 +72,8 @@ export function LeadDemo({ n, cta = 'Обсудить запись', interest = 
                     <br />
                     Ждём вас завтра в&nbsp;{r.slot}.
                   </>
+                ) : r.no === FIRST ? (
+                  typo('Выберите услугу и время, нажмите «Записаться», и ваша заявка появится в чате владельца.')
                 ) : (
                   <>
                     <span className="font-[650] text-ink">Заявка №{r.no} отправлена.</span>
@@ -92,7 +94,7 @@ export function LeadDemo({ n, cta = 'Обсудить запись', interest = 
               <div key={r.no} className="appear">
                 <div className="rounded-[14px] rounded-bl-[4px] bg-white/[0.1] p-4 text-[15px] leading-[1.6] sm:p-5 sm:text-[16px]">
                   <p className="font-[650]">
-                    Заявка №{r.no} <span className="font-[450] text-white/65">· с сайта</span>
+                    Заявка №{r.no} <span className="font-[450] text-white/65">· {from}</span>
                   </p>
                   <p ref={status} tabIndex={-1} className="!outline-none">{r.ok ? '✅ Подтверждена' : '🆕 Новая, ждёт решения'}</p>
                   <p className="mt-3">👤 Алексей</p>
@@ -113,9 +115,9 @@ export function LeadDemo({ n, cta = 'Обсудить запись', interest = 
                 )}
               </div>
             </div>
-            <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+            <div className="mt-6 flex flex-col items-start gap-5 sm:max-md:flex-row sm:max-md:items-center lg:flex-row lg:items-center">
               <BtnLink href="#contact" variant="line" icon="right" onClick={toLead(interest)} className="w-full sm:w-auto">{cta}</BtnLink>
-              <p className="t-sm max-w-[34ch] text-muted">{typo('Заявки в Telegram входят в «Запись», сообщения клиенту от бота в «Под ключ».')}</p>
+              <p className="t-sm max-w-[34ch] text-muted">{typo('Заявки в Telegram входят в «Запись», сообщения клиенту от бота — в «Под ключ».')}</p>
             </div>
           </div>
         </div>

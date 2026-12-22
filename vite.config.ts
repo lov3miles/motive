@@ -8,7 +8,7 @@ import { seo } from './scripts/seo.ts';
 
 const file = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-/** Предзагрузка Inter Tight (латиница, кириллица, ₽) — заголовок и цены первого экрана не «прыгают» */
+/** Предзагрузка Inter Tight (латиница и кириллица; ₽ весит 1 КБ и вшит в стили) — заголовок и цены первого экрана не «прыгают» */
 function preloadFonts(): Plugin {
   return {
     name: 'preload-fonts',
@@ -17,7 +17,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html;
         const tags = Object.keys(ctx.bundle)
-          .filter((f) => /inter-tight-(cyrillic|latin|ruble)-wght-normal.*\.woff2$/.test(f))
+          .filter((f) => /inter-tight-(cyrillic|latin)-wght-normal.*\.woff2$/.test(f))
           .map((f) => ({
             tag: 'link',
             attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' },

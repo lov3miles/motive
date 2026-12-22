@@ -13,7 +13,7 @@ export const Dot = () => <span className="ml-[0.06em] inline-block h-[0.16em] w-
 export function Lines({ lines, onLoad = false }: { lines: readonly ReactNode[]; onLoad?: boolean }) {
   const ref = useReveal<HTMLSpanElement>();
   return (
-    <span ref={onLoad ? undefined : ref} className={`block ${onLoad ? 'lines-load' : 'lines'}`}>
+    <span ref={onLoad ? undefined : ref} className={`${onLoad ? 'lines-load' : 'lines'}`}>
       {lines
         .map((l, i) => (
           <span key={i} className="line-mask" style={index(i)}>

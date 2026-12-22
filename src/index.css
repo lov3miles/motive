@@ -104,8 +104,9 @@ section[id] { scroll-margin-top: calc(-1 * var(--header-h)); }
     overflow-wrap: anywhere;
     hyphens: none;
   }
-  .t-hero { font-weight: 820; line-height: 1.04; }
+  .t-hero { font-weight: 820; line-height: 1.06; }
   .t-h2 { font-size: min(clamp(32px, 4.4vw, 84px), calc((100vw - 2 * var(--gutter)) / 10.7)); text-wrap: balance; }
+  @media (min-width: 768px) { .t-h2 { font-size: clamp(41px, 4.4vw, 84px); } }
   .t-h2 .dim, .t-hero .dim { color: var(--color-ink-3); }
   [data-theme='dark'] .t-h2 .dim { color: rgb(255 255 255 / 0.5); }
   .t-h3 { font-size: clamp(30px, 3.6vw, 64px); line-height: 1.04; text-wrap: balance; }
@@ -273,6 +274,11 @@ section[id] { scroll-margin-top: calc(-1 * var(--header-h)); }
     transition: transform 0.35s var(--ease-out-soft), visibility 0s 0.35s;
   }
   .bar-on { visibility: visible; transform: none; transition: transform 0.35s var(--ease-out-soft), visibility 0s; }
+  /* Плашка про Метрику встаёт над кнопкой заявки, а не поверх неё */
+  @media (max-width: 639px) {
+    [data-consent] { transition: translate 0.35s var(--ease-out-soft); }
+    body:has(.bar-on) [data-consent] { translate: 0 -64px; }
+  }
 
   /* Окно с живым сайтом */
   .preview {
@@ -333,6 +339,8 @@ section[id] { scroll-margin-top: calc(-1 * var(--header-h)); }
 html[data-motion='off'] :is(.feed, .marquee-track) { animation-play-state: paused; }
 
 /* Крупные строки выезжают из-под маски. Запас сверху и снизу — под Й, Ё и хвосты Д, Ц, Щ */
+/* Сетка, а не блок: у соседних блоков отрицательные отступы схлопываются, и строки расходились на 0.16em */
+.lines, .lines-load { display: grid; }
 .line-mask { display: block; overflow: hidden; padding-block: 0.18em 0.16em; margin-block: -0.18em -0.16em; }
 .line-mask > span { display: block; }
 @keyframes line-up { from { transform: translateY(140%); } }

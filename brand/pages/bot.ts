@@ -18,7 +18,7 @@ export const bot: ServicePage = {
   facts: [
     { v: '2\u00a0бота', k: 'для клиентов и\u00a0для вас' },
     { v: '24/7', k: 'запись без\u00a0звонка' },
-    { v: 'Демо', k: 'можно попробовать' },
+    { v: `от\u00a0${planPrice('pod-klyuch')}`, k: 'оба бота и\u00a0сайт' },
   ],
 
   channels: {
@@ -57,6 +57,7 @@ export const bot: ServicePage = {
 
   works: ['formbrix'],
   leadDemo: true,
+  plan: 'pod-klyuch',
 
   faq: [
     {

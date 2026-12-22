@@ -18,6 +18,9 @@ export function checkContact(raw: string): ContactCheck {
   }
 
   const nick = v.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '').replace(/\/$/, '');
+  // Начали с цифры или плюса — значит, это номер с чем-то лишним («доб. 12»), про ник говорить незачем
+  if (/^[+(\d]/.test(v)) return { ok: false, reason: 'phone' };
+
   // Ник Telegram начинается с буквы. Обычно от 5 символов, но бывают и купленные из 4
   return /^[a-z][a-z0-9_]{3,31}$/i.test(nick) ? { ok: true, value: `@${nick}` } : { ok: false, reason: 'nick' };
 }

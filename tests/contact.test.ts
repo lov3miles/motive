@@ -31,6 +31,7 @@ test('объясняет, что не так', () => {
   bad('1 900 123 45 67', 'phone');
   ok('@ivan', '@ivan'); // купленные ники бывают из четырёх букв
   bad('@iva', 'nick');
+  bad('+7 900 123-45-67 доб. 12', 'phone');
   bad('иван', 'nick');
   bad('ivan@mail.ru', 'nick');
   bad('<script>', 'nick');
