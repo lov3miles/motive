@@ -186,14 +186,12 @@ section[id] { scroll-margin-top: calc(-1 * var(--header-h)); }
     .btn:hover .btn-roll > span { transform: translateY(-105%); }
     .btn:hover .btn-roll::after { transform: translateY(0); }
     .btn:hover .ico { transform: translateX(3px); }
-    .btn-dark:hover { color: #0a0a0a; }
     .btn-accent:hover { color: #fff; }
     .btn-line:hover { color: #fff; border-color: var(--color-ink); }
     [data-theme='dark'] .btn-accent:hover, .on-dark .btn-accent:hover { color: #0a0a0a; }
   }
 
   .btn-dark { background: var(--color-ink); color: #fff; }
-  .btn-dark::before { background: var(--color-accent); }
   .btn-accent { background: var(--color-accent); color: #0a0a0a; }
   .btn-accent::before { background: var(--color-ink); }
   /* На чёрном чёрная заливка прячет кнопку, поэтому там она белая */
@@ -426,15 +424,23 @@ html[data-motion='off'] :is(.feed, .marquee-track) { animation-play-state: pause
   -webkit-backdrop-filter: blur(9px) saturate(1.4); backdrop-filter: blur(9px) saturate(1.4);
   box-shadow: inset 0 1.5px 1px #fff, inset 0 -3px 7px rgb(10 10 10 / 0.07), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 0 1px rgb(10 10 10 / 0.14), 0 14px 26px -14px rgb(10 10 10 / 0.45);
 }
-.btn-glass::before { display: none; }
+.btn-glass::before, .btn-dark::before { display: none; }
+/* Чёрная кнопка под мышью остаётся чёрной: приподнимается и получает тот же ободок, что и стекло */
+.btn-dark { transition: transform 0.3s var(--ease-out-soft), box-shadow 0.35s; }
 
 /* Радужный ободок: загорается под мышью и когда курсор в поле */
-.btn-glass::after, .glass-field::before {
+.btn-glass::after, .btn-dark::after, .glass-field::before {
   content: ''; position: absolute; inset: 0; padding: 3px; border-radius: inherit; background: var(--irid); opacity: 0; transition: opacity 0.35s; pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-@media (hover: hover) { .btn-glass:hover::after { opacity: 1; } }
+.btn-dark::after { inset: -1px; padding: 1.5px; }
+@media (hover: hover) {
+  .btn-glass:hover::after { opacity: 1; }
+  .btn-dark:hover::after { opacity: 0.75; }
+  .btn-dark:hover { box-shadow: 0 16px 28px -14px rgb(10 10 10 / 0.6); }
+  .btn-dark:hover:not(:active) { transform: translateY(-2px); }
+}
 
 .glass-field {
   position: relative; padding: 10px; border-radius: 28px;
