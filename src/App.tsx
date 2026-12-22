@@ -2,7 +2,6 @@ import { homeFaq } from '@brand/faq';
 import { Contact } from './components/Contact';
 import { Faq } from './components/Faq';
 import { Hero } from './components/Hero';
-import { LeadDemo } from './components/LeadDemo';
 import { Marquee } from './components/Marquee';
 import { Pricing } from './components/Pricing';
 import { Services } from './components/Services';
@@ -23,11 +22,10 @@ export default function App() {
       <Marquee />
       <Works n="01" />
       <Services n="02" />
-      <LeadDemo n="03" />
-      <Pricing n="04" />
-      <Faq n="05" items={homeFaq} />
+      <Pricing n="03" />
+      <Faq n="04" items={homeFaq} />
       <Stripes />
-      <Contact n="06" />
+      <Contact n="05" />
     </Shell>
   );
 }

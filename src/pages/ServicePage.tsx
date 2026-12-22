@@ -3,7 +3,7 @@ import type { ServicePage as Page } from '@brand/pages/types';
 import { Contact } from '../components/Contact';
 import { Faq } from '../components/Faq';
 import { Hero } from '../components/Hero';
-import { LeadDemo } from '../components/LeadDemo';
+import { DemoPlaque } from '../components/DemoPlaque';
 import { Offer, Pricing } from '../components/Pricing';
 import { Shell } from '../components/Shell';
 import { Works } from '../components/Works';
@@ -63,6 +63,7 @@ function What({ P, n }: Block) {
           ))}
         </ul>
       </div>
+      {P.leadDemo && <DemoPlaque cta={P.cta} interest={P.crumb} from="из Telegram" />}
     </section>
   );
 }
@@ -104,7 +105,6 @@ export default function ServicePageView({ P }: { P: Page }) {
     ...(P.worksFirst ? [works] : []),
     (n) => <Channels key="where" P={P} n={n} />,
     (n) => <What key="what" P={P} n={n} />,
-    ...(P.leadDemo ? [(n: string) => <LeadDemo key="how" n={n} cta={P.cta} interest={interest} from="из Telegram" />] : []),
     (n) => [<Stripes key="stripes" />, <Steps key="steps" P={P} n={n} />],
     ...(P.worksFirst ? [] : [works]),
     (n) => (P.offer ? <Offer key="prices" n={n} o={P.offer} cta={P.cta} interest={interest} /> : <Pricing key="prices" n={n} highlight={P.plan} />),

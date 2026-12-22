@@ -5,9 +5,9 @@ import { on } from '../lib/bus';
 import { getConsent, setConsent } from '../lib/metrika';
 import { typo } from '../lib/typo';
 
-/** Плашка про Метрику: до «Разрешить» счётчик не грузится. Обе кнопки равноценны, отказ ничего не ломает */
+/** Маленькая плашка про Метрику: до «Да» счётчик не грузится. Обе кнопки равноценны, отказ ничего не ломает */
 export function Consent() {
-  // auto — спросили сами, manual — открыли кнопкой «Статистика»
+  // auto — спросили сами одной строкой, manual — человек открыл подробности (вопросом или кнопкой «Статистика»)
   const [open, setOpen] = useState<false | 'auto' | 'manual'>(false);
   const [nearForm, setNearForm] = useState(false);
 
@@ -15,13 +15,15 @@ export function Consent() {
     if (!site.metrika || !site.metrikaConsent) return;
     const off = on('consent:open', () => setOpen('manual'));
     if (getConsent() !== null) return off;
+    // Если человек уже открыл плашку сам из подвала, не подменяем её
+    const show = () => setOpen((v) => v || 'auto');
     // Не закрываем первый экран: спрашиваем, когда человек начал листать или уже осмотрелся
     const ask = () => {
       if (window.scrollY < window.innerHeight * 0.4) return;
       done();
-      setOpen('auto');
+      show();
     };
-    const t = window.setTimeout(() => setOpen('auto'), 10_000);
+    const t = window.setTimeout(show, 10_000);
     const done = () => {
       clearTimeout(t);
       window.removeEventListener('scroll', ask);
@@ -48,22 +50,32 @@ export function Consent() {
     setOpen(false);
     setConsent(v);
   };
-  const btn = 'min-h-[44px] flex-1 rounded-full border border-ink px-5 text-[15px] font-[620] transition-colors hover:bg-ink hover:text-white';
+  const btn = 'min-h-[36px] min-w-[44px] rounded-full px-3 font-[620] transition-colors hover:bg-ink hover:text-white';
   return (
     <div data-consent-host>
       <section
         data-consent
         aria-label="Статистика посещений"
-        className="appear fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 rounded-[18px] border border-line-strong bg-paper px-4 py-3 text-ink shadow-[0_18px_50px_-18px_rgb(0_0_0/0.35)] sm:inset-x-[var(--gutter)] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-6"
+        className="appear fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-3 z-40 max-w-[calc(100vw-24px)] rounded-[20px] border border-line-strong bg-paper py-0.5 pl-4 pr-1 text-[13px] leading-[1.4] text-ink sm:left-[var(--gutter)]"
       >
-        <p className="t-sm max-w-[88ch] text-ink-2">
-          {typo('Записать визит и движения по странице в Яндекс Метрику? Так мы увидим, что неудобно. Ваш контакт в запись не попадёт.')}
-          {legalReady && <> <a href="/privacy/" className="underline underline-offset-4">Подробнее</a></>}
-        </p>
-        <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
-          <button type="button" onClick={() => choose('yes')} className={btn}>Разрешить</button>
-          <button type="button" onClick={() => choose('no')} className={btn}>Не нужно</button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-expanded={open === 'manual'}
+            onClick={() => setOpen((v) => (v === 'manual' ? 'auto' : 'manual'))}
+            className="min-h-[36px] pr-1 text-left text-ink-2 underline decoration-line-strong decoration-dotted underline-offset-4 hover:text-ink"
+          >
+            Включить Яндекс Метрику?
+          </button>
+          <button type="button" onClick={() => choose('yes')} className={btn}>Да</button>
+          <button type="button" onClick={() => choose('no')} className={btn}>Нет</button>
         </div>
+        {open === 'manual' && (
+          <p className="max-w-[300px] pb-2.5 pr-3 text-muted">
+            {typo('Она записывает посещение и движения по странице, так мы видим, что неудобно. Ваш контакт в запись не попадёт. Ответ можно поменять внизу страницы, кнопка «Статистика».')}
+            {legalReady && <> <a href="/privacy/" className="underline underline-offset-4">Подробнее</a></>}
+          </p>
+        )}
       </section>
     </div>
   );

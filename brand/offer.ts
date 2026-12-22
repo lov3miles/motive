@@ -6,6 +6,9 @@ export const rubText = (n: number) => `${n.toLocaleString('ru-RU').replace(/\s/g
 /** Обе карточки (Яндекс Карты и 2ГИС) под ключ, от */
 export const cardsPrice = 3_999;
 
+/** Подписка после запуска: хостинг, боты и правки, от, в месяц */
+export const subscription = `от\u00a0${rubText(699)} в\u00a0месяц`;
+
 export const services = [
   {
     id: 'site',
@@ -18,7 +21,7 @@ export const services = [
     id: 'booking',
     title: 'Онлайн-запись',
     line: 'Клиент сам выбирает свободное время, даже ночью, и ему не нужно до вас дозваниваться.',
-    /** Ведёт к живому примеру ниже на главной */
+    /** Открывает пример заявки (плашка под услугами) */
     href: '#how',
     more: 'Посмотреть на примере',
   },

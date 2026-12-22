@@ -1,7 +1,8 @@
-/** Маленькая шина событий между секциями: тариф или пример → форма, подвал → плашка Метрики */
+/** Маленькая шина событий между секциями: тариф → форма, строка услуги → пример заявки, подвал → плашка Метрики */
 type Events = {
   'lead:interest': { label: string };
   'consent:open': undefined;
+  'demo:open': undefined;
 };
 
 export function emit<K extends keyof Events>(name: K, detail: Events[K]) {

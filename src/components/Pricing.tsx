@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cardsPrice, minPrice, plans, rubText as rub, type PlanId } from '@brand/offer';
+import { cardsPrice, minPrice, plans, rubText as rub, subscription, type PlanId } from '@brand/offer';
 import type { ServicePage } from '@brand/pages/types';
 import { Kicker, Lines } from './ui/Lines';
 import { BtnLink } from './ui/Btn';
@@ -53,7 +53,7 @@ export function Pricing({ n, highlight = 'zapis' }: { n: string; highlight?: Pla
       n={n}
       kicker="Цены"
       title={['Три тарифа,', 'запуск за\u00a0неделю']}
-      lead="Цену разработки называем до начала работ и не меняем. После запуска хостинг, боты и правки идут по подписке, её стоимость обсудим."
+      lead={`Цену разработки называем до начала работ и не меняем. После запуска хостинг, боты и правки по подписке ${subscription}.`}
     >
       <ul className="grid border-t border-ink lg:grid-cols-3">
         {plans.map((p, i) => (

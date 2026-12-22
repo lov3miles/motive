@@ -3,9 +3,10 @@ import { typo } from '../../lib/typo';
 
 /**
  * Строка услуги на тонких линиях. Со ссылкой — заливается чёрным при наведении и показывает, куда ведёт.
+ * onOpen — вместо перехода открыть окно (без JavaScript сработает обычная ссылка).
  * Без ссылки — просто текст: ничего не должно выглядеть нажимаемым, если нажимать нечего.
  */
-export function Row({ i, title, line, href, more }: { i: number; title: string; line: string; href?: string; more?: string }) {
+export function Row({ i, title, line, href, more, onOpen }: { i: number; title: string; line: string; href?: string; more?: string; onOpen?: () => void }) {
   const grid = 'relative grid w-full grid-cols-12 items-center gap-x-[var(--gutter)] gap-y-3 py-7 text-left md:py-8';
   const body = (
     <>
@@ -35,7 +36,7 @@ export function Row({ i, title, line, href, more }: { i: number; title: string; 
   );
   return (
     <li className="border-b border-ink">
-      {href ? <a href={href} className={`group overflow-hidden ${grid}`}>{body}</a> : <div className={grid}>{body}</div>}
+      {href ? <a href={href} onClick={onOpen && ((e) => (e.preventDefault(), onOpen()))} className={`group overflow-hidden ${grid}`}>{body}</a> : <div className={grid}>{body}</div>}
     </li>
   );
 }

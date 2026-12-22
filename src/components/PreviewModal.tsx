@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Close, Monitor, Smartphone } from './ui/Icons';
 import { PhoneShell } from './ui/Devices';
+import { useModal } from '../lib/modal';
 import { typo } from '../lib/typo';
 
 type Mode = 'desktop' | 'mobile';
@@ -12,7 +13,7 @@ const VIEW = {
 } as const;
 
 /**
- * Живой просмотр сайта внутри портфолио: обычный <dialog>, поэтому фокус, Esc и недоступный фон делает сам браузер.
+ * Живой просмотр сайта внутри портфолио.
  * Сайт грузится в iframe только при открытии окна. Компьютер — 1440 px, телефон — 390 px, масштаб под экран.
  */
 export function PreviewModal({ url, title, note, onClose }: { url: string; title: string; note?: string; onClose: () => void }) {
@@ -20,17 +21,7 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
   const [loaded, setLoaded] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const stage = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-    closeBtn.current?.focus();
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.documentElement.style.overflow = '';
-    };
-  }, []);
+  const { dialog, closeBtn, close } = useModal();
 
   useLayoutEffect(() => {
     const el = stage.current;
@@ -47,7 +38,6 @@ export function PreviewModal({ url, title, note, onClose }: { url: string; title
     setLoaded(false);
     setMode(next);
   };
-  const close = () => dialog.current?.close();
 
   const frame = (
     <iframe

@@ -1,4 +1,4 @@
-import { cardsPrice, minPrice, planPrice, rubText } from '../offer.ts';
+import { cardsPrice, minPrice, planPrice, rubText, subscription } from '../offer.ts';
 import type { ServicePage } from './types.ts';
 
 export const reklama: ServicePage = {
@@ -38,7 +38,7 @@ export const reklama: ServicePage = {
       { title: 'SEO сайта', line: 'Заголовки и тексты под то, что ищут в вашем городе. Подключаем Яндекс Вебмастер и Google Search Console.' },
       { title: 'Заявки в Telegram', line: 'Каждая запись приходит в чат. Подтвердить или перенести можно прямо там.' },
       { title: 'Аналитика', line: 'Ставим Яндекс Метрику с целями: видно, сколько людей пришло и сколько оставили заявку.' },
-      { title: 'Поддержка', line: 'После запуска хостинг, правки и обновления берём на себя по подписке.' },
+      { title: 'Поддержка', line: `После запуска хостинг, правки и обновления берём на себя. Подписка ${subscription}.` },
     ],
   },
 

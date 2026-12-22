@@ -1,4 +1,4 @@
-import { planPrice } from '../offer.ts';
+import { planPrice, subscription } from '../offer.ts';
 import { contacts } from '../site.ts';
 import type { ServicePage } from './types.ts';
 
@@ -41,7 +41,7 @@ export const bot: ServicePage = {
       { title: 'База клиентов', line: 'Сохраняется история: кто, на какой машине, когда и с чем приезжал.' },
       { title: 'Рассылки и акции', line: 'Одним сообщением расскажите о скидке или свободных окнах тем клиентам, кто согласился получать новости.' },
       { title: 'Связка с сайтом', line: 'Если есть сайт, запись с него приходит в того же бота.' },
-      { title: 'Поддержка', line: 'Хостинг бота и правки берём на себя по подписке.' },
+      { title: 'Поддержка', line: `Хостинг бота и правки берём на себя. Подписка ${subscription}.` },
     ],
   },
 
