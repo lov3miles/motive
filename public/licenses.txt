@@ -1,0 +1,5 @@
+Third-party code used on this site
+
+Liquid Navbar (Nimbus UI) by Guglielmo Giannattasio
+https://21st.dev/@gughigug/components/liquid-glass-navbar
+License: MIT (as stated on the component page). Modified.

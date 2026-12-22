@@ -87,4 +87,4 @@ GitHub Pages: `.github/workflows/pages.yml` собирает, проверяет
 
 ## Чужой код
 
-Вода в меню (`src/components/liquid/water.ts`) сделана на основе Liquid Navbar из Nimbus UI, автор Guglielmo Giannattasio, лицензия MIT: https://21st.dev/@gughigug/components/liquid-glass-navbar
+Вода в меню (`src/components/liquid/water.ts`) сделана на основе Liquid Navbar из Nimbus UI, автор Guglielmo Giannattasio, лицензия MIT: https://21st.dev/@gughigug/components/liquid-glass-navbar. На сайте автор указан в `/licenses.txt`.
