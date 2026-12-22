@@ -14,7 +14,7 @@
   --color-line-strong: rgb(10 10 10 / 0.22);
   --color-accent: #ff5a1f;
 
-  --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Inter Tight Variable', 'Inter Tight Fallback', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -101,7 +101,7 @@ section[id] { scroll-margin-top: calc(-1 * var(--header-h)); }
     text-transform: uppercase;
     letter-spacing: -0.03em;
     line-height: 1;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     hyphens: none;
   }
   .t-hero { font-weight: 820; line-height: 1.04; }

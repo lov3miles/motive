@@ -18,12 +18,12 @@ export function checkContact(raw: string): ContactCheck {
   }
 
   const nick = v.replace(/^(https?:\/\/)?(t\.me|telegram\.me)\//i, '').replace(/^@/, '').replace(/\/$/, '');
-  // Ник Telegram: от 5 символов, начинается с буквы
-  return /^[a-z][a-z0-9_]{4,31}$/i.test(nick) ? { ok: true, value: `@${nick}` } : { ok: false, reason: 'nick' };
+  // Ник Telegram начинается с буквы. Обычно от 5 символов, но бывают и купленные из 4
+  return /^[a-z][a-z0-9_]{3,31}$/i.test(nick) ? { ok: true, value: `@${nick}` } : { ok: false, reason: 'nick' };
 }
 
 export const contactError: Record<'empty' | 'phone' | 'nick', string> = {
   empty: 'Оставьте телефон или @ник, чтобы мы могли ответить',
   phone: 'Проверьте номер: нужно 11 цифр, например +7\u00a0900\u00a0123\u201145\u201167',
-  nick: 'Проверьте ник: латинские буквы, цифры и _, от 5 символов, например @ivan_auto',
+  nick: 'Проверьте ник: латинские буквы, цифры и _, например @ivan_auto',
 };

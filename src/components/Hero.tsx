@@ -31,7 +31,7 @@ export function Hero({ h1Lines, lead, facts, crumb, children }: Props) {
         </div>
       </div>
 
-      <div className="wrap relative z-10 flex flex-1 flex-col justify-center gap-10 pb-12 md:gap-[min(2.5rem,4.4vh)] md:py-[min(4rem,5vh)]">
+      <div className="wrap relative z-10 flex flex-1 flex-col justify-center gap-10 pb-[76px] md:gap-[min(2.5rem,4.4vh)] md:py-[min(4rem,5vh)]">
         {crumb && (
           <nav aria-label="Вы здесь" className="mono flex items-center gap-2 text-muted" data-fx-guard>
             <a href="/" className="ulink inline-flex min-h-[44px] items-center hover:text-ink">MOTIVE</a>
@@ -44,12 +44,13 @@ export function Hero({ h1Lines, lead, facts, crumb, children }: Props) {
         </h1>
 
         <div className="settle flex flex-col gap-8 md:max-w-[52%] md:gap-[min(2rem,3.6vh)] md:portrait:max-w-[72%]">
-          <p data-fx-guard className="t-lead max-w-[36ch] text-ink-2">{typo(lead)}</p>
+          {/* Ширина в em, а не в ch: ch меняется, когда догружается шрифт, и абзац прыгает */}
+          <p data-fx-guard className="t-lead max-w-[21.3em] text-ink-2">{typo(lead)}</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
           <ul data-fx-guard className="grid grid-cols-3 gap-x-[var(--gutter)]">
             {facts.map((f) => (
               <li key={f.k} className="border-t border-line-strong pt-3">
-                <p className="t-stat text-[clamp(17px,1.5vw,22px)]">{f.v}</p>
+                <p className="t-stat text-[clamp(14.5px,4.6vw,17px)] md:text-[clamp(17px,1.5vw,22px)]">{f.v}</p>
                 <p className="t-sm mt-1.5 text-ink-2">{typo(f.k)}</p>
               </li>
             ))}

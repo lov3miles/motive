@@ -29,7 +29,8 @@ test('объясняет, что не так', () => {
   bad('+7 900 123-45-67 89', 'phone');
   bad('9'.repeat(60), 'phone');
   bad('1 900 123 45 67', 'phone');
-  bad('@ivan', 'nick'); // четыре буквы, в Telegram минимум пять
+  ok('@ivan', '@ivan'); // купленные ники бывают из четырёх букв
+  bad('@iva', 'nick');
   bad('иван', 'nick');
   bad('ivan@mail.ru', 'nick');
   bad('<script>', 'nick');
