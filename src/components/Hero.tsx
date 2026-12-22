@@ -24,7 +24,7 @@ export function Hero({ h1Lines, lead, facts, crumb, children }: Props) {
       <HeroFx host={host} className="absolute inset-0 h-full w-full" />
       <div
         data-wheel
-        className="pointer-events-none absolute bottom-[1.5%] right-[-44vw] aspect-square w-[104vw] wheel-ghost md:right-[-26vw] md:w-[72vw] md:landscape:bottom-auto md:landscape:right-[-17vw] md:landscape:top-[46%] md:landscape:-translate-y-1/2 md:landscape:w-[min(60vw,104vh)]"
+        className="pointer-events-none absolute bottom-[1.5%] right-[-44vw] aspect-square w-[104vw] md:right-[-26vw] md:w-[72vw] md:landscape:bottom-auto md:landscape:right-[-17vw] md:landscape:top-[46%] md:landscape:-translate-y-1/2 md:landscape:w-[min(60vw,104vh)]"
       >
         <div className="wheel-in h-full w-full">
           <Wheel className="h-full w-full" />
