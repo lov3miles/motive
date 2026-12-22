@@ -381,13 +381,34 @@ html[data-motion='off'] :is(.feed, .marquee-track) { animation-play-state: pause
   }
 }
 
-.wheel-svg { width: 100%; height: 100%; display: block; }
-/* Слои колеса лежат друг на друге; вращающиеся — на своём слое видеокарты */
-.wheel-layer { position: absolute; inset: 0; }
-.wheel [data-spin] { will-change: transform; transform-origin: 50% 50%; }
-/* Диск светлый, но непрозрачный: след выходит из-под шины, а не просвечивает сквозь неё */
-.wheel-ghost { filter: contrast(0.22) brightness(1.72); }
-@media (max-width: 767px) { .wheel-ghost { filter: contrast(0.2) brightness(1.75); } }
+/*
+ * СИЛА КОЛЕСА — одна ручка: 1 — снимок как есть, 0 — колеса нет. Первым в глаза бросается заголовок, колесо — вторым.
+ * Действует на всё колесо сразу: холст, запасной снимок, суппорт и тень. Дым берёт это же число в hero/fx.ts.
+ */
+:root { --wheel-strength: 0.46; }
+/* Телефон и вертикальный планшет: колесо лежит прямо под текстом, поэтому бледнее */
+@media (max-width: 767px), (orientation: portrait) { :root { --wheel-strength: 0.38; } }
+.wheel { opacity: var(--wheel-strength); }
+/* Колесо: холст или снимок поверх тени на земле */
+.wheel-gl, .wheel-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-gl { opacity: 0; }
+[data-on] .wheel-gl { opacity: 1; animation: wheel-in 1.6s var(--ease-expo); }
+.wheel-shadow, .wheel-hot { position: absolute; left: 50%; top: 98.1%; transform: translate(-50%, -50%); }
+/* Тень: плотная под пятном контакта и мягкая широкая вокруг */
+.wheel-shadow {
+  width: 104%; height: 13%;
+  background:
+    radial-gradient(closest-side, rgb(10 10 10 / 0.62), rgb(10 10 10 / 0) 100%) 50% 50% / 30% 20% no-repeat,
+    radial-gradient(closest-side, rgb(10 10 10 / 0.34), rgb(10 10 10 / 0.12) 55%, rgb(10 10 10 / 0)) 50% 50% / 62% 42% no-repeat,
+    radial-gradient(closest-side, rgb(10 10 10 / 0.16), rgb(10 10 10 / 0.05) 60%, rgb(10 10 10 / 0)) 50% 50% / 100% 100% no-repeat;
+}
+/* Отсвет раскалённой резины на земле */
+.wheel-hot {
+  left: 40%; width: 46%; height: 8%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 96 32 / 0.75), rgb(255 90 31 / 0.28) 45%, rgb(255 90 31 / 0));
+}
+.hero-smoke { opacity: 0; transition: opacity 1.4s; }
+.hero-smoke[data-on] { opacity: 1; }
 
 /*
  * Полосы скорости — мотив из референса: линии утолщаются к тёмному блоку.
