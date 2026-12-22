@@ -434,7 +434,7 @@ html[data-motion='off'] :is(.feed, .marquee-track) { animation-play-state: pause
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.btn-dark::after { inset: -1px; padding: 1.5px; }
+.btn-dark::after { padding: 1.5px; }
 @media (hover: hover) {
   .btn-glass:hover::after { opacity: 1; }
   .btn-dark:hover::after { opacity: 0.75; }
