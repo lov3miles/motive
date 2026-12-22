@@ -11,7 +11,7 @@ import { createWheel, type WheelGl } from './wheelGl';
  * При прокрутке колесо раскручивается, дым гуще и быстрее, искры летят очередями.
  *
  * Вне экрана и на паузе всё стоит; при «уменьшить движение» — один готовый кадр.
- * На слабой видеокарте сначала падает чёткость дыма и колеса, потом дым замирает. При экономии трафика дыма нет.
+ * На слабой видеокарте падает чёткость дыма и колеса, потом дым обновляется реже, но не замирает никогда. При экономии трафика дыма нет.
  */
 
 const TAU = Math.PI * 2;
@@ -119,27 +119,30 @@ export function startFx({ root, smoke: smokeCv, sparks: sparksCv }: Stage): () =
     headGuard();
     const boost = Math.min(1, speed), heat = 0.34 + boost * 0.4 + sparks.glow * 0.6;
     wheel?.draw({ angle, span, heat: heat * 0.85, guards });
-    // На телефоне дым обновляем через кадр: глаз не замечает, а видеокарта греется вдвое меньше
-    if (smoke && (all || (low < 2 && !(mobile && ++skip % 2)))) smoke.draw(heat);
+    // На телефоне дым обновляем через кадр: глаз не замечает, а видеокарта греется вдвое меньше. На слабой — раз в три
+    const every = low === 2 ? 3 : mobile ? 2 : 1;
+    if (smoke && (all || ++skip % every === 0)) smoke.draw(heat);
     sparks.draw();
     if (hotEl) hotEl.style.opacity = Math.min(1, heat).toFixed(2);
   };
 
-  // Раз в 30 кадров смотрим среднее время: долго — вдвое меньше точек, всё ещё долго — дым замирает
-  let sum = 0, frames = -30;
+  // Раз в 30 кадров смотрим обычный кадр (середину ряда, а не среднее): одиночные подвисания и притормаживание
+  // вкладки браузером — не слабая видеокарта. Долго — меньше точек; стало стабильно легко — один раз пробуем вернуть.
+  const gaps: number[] = [];
+  let easy = 0, retried = false;
+  const watch = (gap: number) => {
+    if (gaps.push(gap) < 30) return;
+    const mid = gaps.sort((x, y) => x - y)[15];
+    gaps.length = 0;
+    easy = mid < 0.018 ? easy + 1 : 0;
+    if (low < 2 && mid > (low ? 0.042 : 0.024)) { low++; layout(); }
+    else if (low && easy >= 8 && !retried) { retried = true; easy = 0; low = 0; layout(); }
+  };
   let raf = 0, last = 0, visible = true, alive = true;
   const loop = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    const gap = (now - last) / 1000 || 0.016, dt = Math.min(0.05, gap);
     last = now;
-    if (smoke && low < 2 && ++frames > 0) {
-      sum += dt;
-      if (frames === 30) {
-        // Останавливаем дым только ниже ~24 кадров: ровные 30 — это режим экономии заряда, а не слабый телефон
-        if (sum / 30 > (low ? 0.042 : 0.024)) { low++; layout(); }
-        sum = 0;
-        frames = 0;
-      }
-    }
+    if (smoke) watch(gap);
     step(dt);
     draw();
     if (visible && !motionPaused()) raf = requestAnimationFrame(loop);
@@ -191,7 +194,7 @@ export function startFx({ root, smoke: smokeCv, sparks: sparksCv }: Stage): () =
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     lastY = scrollY;
-    frames = -10;
+    gaps.length = 0;
     start();
   });
   io.observe(root);

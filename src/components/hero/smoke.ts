@@ -211,7 +211,7 @@ export async function createSmoke(cv: HTMLCanvasElement): Promise<Smoke | null> 
   /** Скорость вдоль шлейфа, доля длины в секунду: у шины бьёт, дальше тянется */
   const pace = (s: number) => {
     const k = L!.mobile ? 0.55 : 1;
-    return ((120 * Math.exp(-s * 9) + 58 + 20 * s) * k) / L!.len;
+    return ((120 * Math.exp(-s * 9) + 80 + 20 * s) * k) / L!.len;
   };
   let travel = 30;
   /** Частые короткие клубы у шины: держат плотный корень шлейфа и растворяются, не дойдя до середины */
